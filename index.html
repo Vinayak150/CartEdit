@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CartEdit · Order preview</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ed;color:#173a32;font:16px/1.5 system-ui;margin:0}main,header,footer{max-width:1120px;margin:auto;padding:24px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #c8d0c6}strong{font-size:23px;letter-spacing:-1px}.logo{display:inline-grid;place-items:center;vertical-align:middle;background:#133e33;border-radius:11px;width:40px;height:40px;margin-right:8px}h1{font:normal clamp(38px,5vw,62px)/1.08 Georgia;letter-spacing:-.045em;margin:18px 0 12px}p{color:#54665d;margin:6px 0 20px}small,.tag{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.tag{border-radius:16px;background:#e0e8d9;padding:8px 12px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}article{min-width:0;background:#fffefa;border:1px solid #d8ddd4;border-radius:20px;padding:26px}h2{font-size:19px;margin:0 0 16px}button,textarea,input{font:inherit;color:inherit;border:1px solid #ccd4c9;border-radius:9px;background:transparent;padding:10px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover{border-color:#18604c}button:focus-visible,textarea:focus,input:focus{outline:3px solid #7cca8c}textarea{width:100%;resize:vertical;background:white;font-size:18px;line-height:1.6;margin:8px 0 0;min-height:115px}input{width:100%;min-width:0;padding:7px 9px}.product{display:grid;grid-template-columns:24px 1fr 85px;gap:10px;margin:7px 0;align-items:center}label{display:block;font-weight:600;margin-top:19px}.primary{background:#194e40;color:white;width:100%;padding:14px;font-size:16px}.presets{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.presets button{font-size:14px;border-radius:30px;padding:8px 15px}.presets button[aria-pressed=true]{background:#d6f784;border-color:#b5da57;color:#14362b}.dark{background:#123d33;color:#fcfff9;border:0}.dark p,.dark small{color:#bfd2c8}.dark h2{font:32px Georgia;margin:8px 0 18px}.item{display:grid;grid-template-columns:1fr 40px 30px 40px;align-items:center;border-top:1px solid #436157;padding:16px 0;gap:6px}.item b{font-size:21px;text-align:right}.item span{text-align:right;color:#b8cdc5}.changed{color:#d6f784}.foot{font-size:13px;margin:6px 0 15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c3028;color:#d6f784;border-radius:10px;padding:14px;font:14px/1.7 ui-monospace,monospace}details{margin-top:18px}summary{cursor:pointer;font-weight:600}footer{color:#576a60;font-size:13px}.step{margin:8px 0;font-size:14px}.step b{color:#d6f784;margin-right:8px}#label{max-width:100%;overflow-wrap:anywhere}#state{color:#d6f784}#warn{color:#ffd799;margin:16px 0 0}#mode{background:#e0e8d9;color:#294639;border-radius:10px;padding:12px 15px;font-size:14px;margin-bottom:18px}#mode:empty{display:none}@media(max-width:790px){section{grid-template-columns:1fr}main,header,footer{padding:16px}article{padding:19px}.tag{font-size:10px}}
+</style>
+<header><strong><span class="logo"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#d6f784" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h4l4 16h14l3-11H12M15 15h8m-4-4v8"/><circle cx="13" cy="26" r="1"/><circle cx="23" cy="26" r="1"/></svg></span>CartEdit</strong><span class="tag" id="label">Reference examples</span></header>
+<main><h1>What changed in the order?</h1><p>Follow each correction across English, Hindi, Marathi and mixed scripts.</p>
+<div id="mode"></div><div class="presets" id="choices"></div>
+<section><article><h2>Starting basket</h2><div class="product"><small>ID</small><small>Product</small><small>Count</small></div><div id="cart"></div>
+<label for="msg">Customer message</label><textarea id="msg" rows="3"></textarea><p class="foot">Use / between turns. Try “by two” and “to two” on the same item.</p><button class="primary" id="run">Preview changes →</button></article>
+<article class="dark" aria-live="polite"><small id="state">Preview</small><h2 id="title">Order changes</h2><div id="items"></div><p id="warn"></p><div id="steps"></div><details open><summary>JSON edit program</summary><pre id="code"></pre></details></article></section></main>
+<footer><span>Local preview only. No transaction is sent.</span><span>Check the quantities before acting on a prediction.</span></footer>
+<script>
+const $=id=>document.getElementById(id), demos=[
+['Correction','Tea 4 karo / Coffee bhi utna / last change undo',[[['set','A',4]],[['copy','B','A']],[['undo']]]],
+['Reduce by','Reduce Coffee by 2',[[['add','B',-2]]]],
+['Reduce to','Reduce Coffee to 2',[[['set','B',2]]]],
+['मराठी','Tea नको Coffee ठेवा',[[['set','A',0]]]],
+['हिन्दी','Sugar में 2 और जोड़ो',[[['add','C',2]]]],
+['Missing item','Ek aur daalo',[[['ask']]]],
+['Romanized Marathi','Coffee nako Tea theva',[[['set','B',0]]]]]
+let ready=false,idx=0,serial=0
+function add(el,tag,text){let n=document.createElement(tag);n.textContent=text;el.append(n);return n}
+const names=[],counts=[]
+for(const id of 'ABC'){let row=add($('cart'),'div','');row.className='product';add(row,'small',id);let n=add(row,'input',''),v=add(row,'input','');n.setAttribute('aria-label','Item '+id);v.type='number';v.min=0;v.max=999;v.setAttribute('aria-label','Starting quantity '+id);names.push(n);counts.push(v)}
+function read(){return {names:names.map(n=>n.value),values:counts.map(v=>v.value===''?null:+v.value),message:$('msg').value}}
+function display(r){
+let {names,values}=read();$('items').replaceChildren();$('steps').replaceChildren()
+$('state').textContent=ready?'Model prediction':'Reference answer'
+$('title').textContent=r.status==='ok'?'Updated basket':r.status==='ask'?'Clarification needed':'Review required'
+$('warn').textContent=r.status==='ask'?'The request is ambiguous. Confirm the intended item.':r.status==='invalid'?'No edit applied. The model output failed validation.':''
+names.forEach((n,i)=>{let row=add($('items'),'div','');row.className='item';add(row,'div',n);add(row,'span',values[i]);add(row,'span','→');let v=add(row,'b',r.final[i]);if(values[i]!==r.final[i])v.className='changed'})
+r.steps.forEach((t,i)=>{let row=add($('steps'),'div','');row.className='step';add(row,'b',String(i+1).padStart(2,'0'));add(row,'span',t.ops.map(o=>o.join(' ')).join(', ')+'  ·  '+t.counts.join(' / '))})
+$('code').textContent=r.raw
+}
+function reference(p){
+let v=read().values,h=[],steps=[]
+for(let ops of p){const [op,x,y]=ops[0],i='ABC'.indexOf(x);if(op==='undo')v=h.pop();else{h.push(v.slice());if(op==='set')v[i]=y;if(op==='add')v[i]+=y;if(op==='copy')v[i]=v['ABC'.indexOf(y)]}steps.push({ops,counts:v.slice()})}
+display({raw:JSON.stringify(p),steps,final:v,status:p[0][0][0]==='ask'?'ask':'ok'})
+}
+function select(i){idx=i;serial++;[...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));names.forEach((n,k)=>{n.value=['Tea','Coffee','Sugar'][k];counts[k].value=[2,5,3][k]});$('msg').value=demos[i][1];if(ready)run();else reference(demos[i][2])}
+function reset(){serial++;$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
+async function run(){if(!ready)return;reset();const s=serial;$('run').disabled=true;$('title').textContent='Reading the edits…';try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())});let r=await res.json();if(s!==serial)return;if(!res.ok)throw Error(r.error||'Invalid input');display(r)}catch(e){if(s===serial){$('title').textContent='Check input or connection';$('warn').textContent=e.message}}finally{$('run').disabled=false}}
+demos.forEach((d,i)=>add($('choices'),'button',d[0]).onclick=()=>select(i))
+$('run').onclick=run
+for(let el of [...names,...counts,$('msg')]){el.oninput=reset;el.readOnly=true}
+$('run').hidden=true;$('mode').textContent='Offline examples use hand-written reference edits. Start serve.py for live model predictions.';select(0)
+if(location.protocol==='http:' && location.hostname==='127.0.0.1')fetch('/health').then(x=>x.json()).then(x=>{if(!x.model)return;ready=true;$('label').textContent=x.model;$('mode').textContent='';$('run').hidden=false;for(let el of [...names,...counts,$('msg')])el.readOnly=false;select(idx)}).catch(()=>{})
+</script></html>
