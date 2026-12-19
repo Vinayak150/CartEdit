@@ -10,7 +10,8 @@ def result(row,raw):
     status,counts,_=replay(row['cart'],json.loads(raw))
     return [raw,' / '.join(map(str,counts.values()))+' · '+status,m['state'],m['collateral']]
 
-v3='--v3' in sys.argv
+scale='--scale' in sys.argv
+v3=scale or '--v3' in sys.argv
 preview='--preview' in sys.argv
 hosted=v3 or preview or '--hosted' in sys.argv
 model='hosted' if hosted else 'merged'
@@ -20,7 +21,7 @@ if preview or v3:splits+=['fresh','order']
 if v3:splits.append('blind')
 for split in splits:
     rows=load_rows(f'data/{split}.jsonl')
-    runs=[load_rows(f'results/{name}-{split}.jsonl') for name in (('v3','hosted','v3-grounded') if v3 else ('grounded',model,'rules') if preview else (model,'retrieval'))]
+    runs=[load_rows(f'results/{name}-{split}.jsonl') for name in (('hosted4','v3','hosted') if scale else ('v3','hosted','v3-grounded') if v3 else ('grounded',model,'rules') if preview else (model,'retrieval'))]
     for row,a,b,*extra in zip(rows,*runs,strict=True):
         assert row['prompt']==a['prompt']==b['prompt']
         cart,msg=row['prompt'].split('\n')[-2:]
@@ -30,7 +31,7 @@ for split in splits:
             assert extra[0]['prompt']==row['prompt']
             entry.append(result(row,extra[0]['output']))
             checked=extra[0] if v3 else a
-            entry[5 if v3 else 3][0]+=' · '+' → '.join(checked['trace'])
+            if not scale:entry[5 if v3 else 3][0]+=' · '+' → '.join(checked['trace'])
         assert entry[2][2]
         pairs.setdefault(split+'-'+row['pair'].removeprefix(split+'-'),[]).append(entry)
 assert len(pairs)==(894 if v3 else 774 if preview else 470) and all(len(v)==2 for v in pairs.values())
@@ -53,4 +54,11 @@ if v3:
           .replace('Retrieval wins</option>', 'V2 wins</option><option>V3 wins</option><option>Preview fixes</option><option>Preview regressions</option>')
           .replace('score(4)>s]', 'score(4)>s,s>score(4),score(5)>s,s>score(5)]')
           .replace("'CartEdit','Retrieval'", "'Raw V3','Raw V2','Preview'"))
-Path('v3-explorer.html' if v3 else 'grounded-explorer.html' if preview else 'hosted-explorer.html' if hosted else 'explorer.html').write_text(page.replace('PAIR_DATA',json.dumps(pairs,ensure_ascii=False).replace('<',r'\u003c')))
+if scale:
+    page=(page.replace('2B · AutoScientist','4B · AutoScientist')
+          .replace('Did training fix both orders?', 'Which model got both orders right?')
+          .replace('V3 gets','4B gets')
+          .replace('Compare raw V3 with raw V2 and the checked V3 preview.', 'Compare three raw AutoScientist outputs without rules. 4B and 2B V2 use the same examples. 2B V3 uses additional contrast training.')
+          .replace('V2 wins</option><option>V3 wins</option><option>Preview fixes</option><option>Preview regressions', 'V3 beats 4B</option><option>4B beats V3</option><option>V2 beats 4B</option><option>4B beats V2')
+          .replace("'Raw V3','Raw V2','Preview'", "'4B','2B V3','2B V2'"))
+Path('scale-explorer.html' if scale else 'v3-explorer.html' if v3 else 'grounded-explorer.html' if preview else 'hosted-explorer.html' if hosted else 'explorer.html').write_text(page.replace('PAIR_DATA',json.dumps(pairs,ensure_ascii=False).replace('<',r'\u003c')))
