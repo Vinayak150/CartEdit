@@ -18,5 +18,6 @@ def compare(left,right):
     return dict(left=left,right=right,outcomes=counts,state_difference=sum(delta)/len(delta),pair_bootstrap_95=[boots[125],boots[4874]])
 if __name__=='__main__':
     report=[compare('hosted-test',r) for r in ['qwen2b-few-test','retrieval-test','merged-test']]
+    report.append(compare('hosted-few-test','qwen2b-few-test'))
     Path('results/paired-comparisons.json').write_text(json.dumps(report,indent=2)+'\n')
     print(report)

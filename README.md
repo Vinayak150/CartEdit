@@ -13,9 +13,12 @@
 | [Qwen3.5-2B direct](results/qwen2b-test.metrics.json) | 0 | 0 | 0 | 0/300 |
 | [Qwen3.5-2B six-shot](results/qwen2b-few-test.metrics.json) | 430 | 205 | 230 | 44/300 |
 | [CartEdit 2B direct](results/hosted-test.metrics.json) | 475 | 302 | 312 | 96/300 |
+| [CartEdit 2B six-shot](results/hosted-few-test.metrics.json) | 491 | 302 | 322 | 116/300 |
 | [Retrieval](results/retrieval-test.metrics.json) | 581 | 324 | 334 | 124/300 |
 
-Compared with six-shot prompting, the hosted model fixed 126 cases and regressed on 44, a gain of 13.7 percentage points. A [paired bootstrap](results/paired-comparisons.json) gives a 95% interval of +10.2 to +17.3 points within this synthetic sample. Repeated templates limit generalization. Retrieval still led by 22 cases. The hosted model achieved [118/300 on composition](results/hosted-challenge.metrics.json) and [16/40 on free-form examples](results/hosted-stress.metrics.json). It failed all 100 main scope requests. Use the offline explorer's failure filter to inspect mistakes.
+**With identical prompts and six demonstrations**, training improved state matches from 230 to 322 out of 600 (+15.3 points, paired interval +11.5 to +19.3). Complete pairs improved from 44 to 116 out of 300. This follow-up control yielded [114/300 on composition](results/hosted-few-challenge.metrics.json) and [18/40 on stress](results/hosted-few-stress.metrics.json). We kept the original direct results in the release and explorer.
+
+Compared with the six-shot base, the direct hosted model fixed 126 cases and regressed on 44, a gain of 13.7 percentage points. A [paired bootstrap](results/paired-comparisons.json) gives a 95% interval of +10.2 to +17.3 points within this synthetic sample. Repeated templates limit generalization. Retrieval still led by 22 cases. The hosted model achieved [118/300 on composition](results/hosted-challenge.metrics.json) and [16/40 on free-form examples](results/hosted-stress.metrics.json). It failed all 100 main scope requests. Use the offline explorer's failure filter to inspect mistakes.
 
 The public adapter contains all 192 original AutoScientist LoRA tensors. We changed its base reference to the pinned public Qwen checkpoint for reproducible loading. The initial Adaptive Data enhancements were still processing at training time. We used Adaption's raw processing path to preserve the verified V2 labels. Only the following smaller comparison model was trained locally.
 

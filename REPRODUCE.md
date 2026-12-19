@@ -181,3 +181,12 @@ python serve.py checkpoints/hosted --label "CartEdit 2B"
 The merger checks the base SHA-256 and every loaded adapter tensor before applying the updates. Each split is scored by the same interpreter. The order split is an additional post-hoc diagnostic and is excluded from the 470-pair explorer.
 
 Run `python compare.py` to regenerate the paired state differences. In each comparison 10 means only the left model succeeded and 01 means only the right model succeeded. The interval uses 5,000 draws with replacement from the 300 pairs, with both sides kept together. This estimates uncertainty across the observed synthetic pairs and does not account for repeated phrasing across pairs.
+
+For the matched six-shot comparison, keep the exact same demonstration selection and batch size as the 2B base control. This was a follow-up after direct scoring.
+
+```sh
+for split in test challenge stress
+do
+    python evaluate.py checkpoints/hosted repeat-hosted-few-$split --few --split $split --batch 2
+done
+```
