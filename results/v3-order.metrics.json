@@ -1,0 +1,82 @@
+{
+  "overall": {
+    "n": 200,
+    "valid": 200,
+    "exact": 165,
+    "state": 165,
+    "ask": 0,
+    "collateral": 22
+  },
+  "en": {
+    "n": 40,
+    "valid": 40,
+    "exact": 40,
+    "state": 40,
+    "ask": 0,
+    "collateral": 0
+  },
+  "keep-first": {
+    "n": 118,
+    "valid": 118,
+    "exact": 97,
+    "state": 97,
+    "ask": 0,
+    "collateral": 21
+  },
+  "gold_ok": {
+    "n": 200,
+    "valid": 200,
+    "exact": 165,
+    "state": 165,
+    "ask": 0,
+    "collateral": 22
+  },
+  "hi": {
+    "n": 40,
+    "valid": 40,
+    "exact": 40,
+    "state": 40,
+    "ask": 0,
+    "collateral": 0
+  },
+  "remove-first": {
+    "n": 82,
+    "valid": 82,
+    "exact": 68,
+    "state": 68,
+    "ask": 0,
+    "collateral": 1
+  },
+  "mr": {
+    "n": 40,
+    "valid": 40,
+    "exact": 39,
+    "state": 39,
+    "ask": 0,
+    "collateral": 1
+  },
+  "hi-Latn": {
+    "n": 40,
+    "valid": 40,
+    "exact": 40,
+    "state": 40,
+    "ask": 0,
+    "collateral": 0
+  },
+  "mr-Latn": {
+    "n": 40,
+    "valid": 40,
+    "exact": 6,
+    "state": 6,
+    "ask": 0,
+    "collateral": 21
+  },
+  "pairs": {
+    "n": 100,
+    "both": 80,
+    "state_pair_bootstrap_95": [
+      0.75,
+      0.89
+    ]
+  }
+}

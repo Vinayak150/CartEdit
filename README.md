@@ -16,7 +16,26 @@ With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee 
 
 **Where the gain comes from.** Rules account for the full aggregate gain on this probe. The checked preview asked unnecessarily 36 times and accepted six wrong edits. Zero unrelated changes still leaves room for wrong quantities on the requested item. On the earlier 600 development-exposed test cases, grounding with the model scored 575 versus 560 for rules alone. All results are synthetic. This is a preview and cannot place orders.
 
-## Challenge release · CartEdit 2B
+## CartEdit V3 · Can the model preserve the right product?
+
+[Download the offline explorer](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/v3-explorer.html) · [Download adapter and model card](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/CartEdit-2B-V3.zip) · [Training record](results/autoscientist-v3.json)
+
+**Five coffees. “Do kam karo” leaves three. “Do hi rakho” leaves two.** The harder problem is scope. Ask to remove coffee but keep tea, then swap the names. Our first 2B adapter failed every main scope case. We added clause reversals, near-matching products, quantity contrasts and six ways to order the same cart. We also requested two epochs instead of one. The V3 model now solves **87/100** scope cases without a rule engine.
+
+| Synthetic evaluation | V2 direct | V3 direct | V3 constrained | V3 with checker |
+|---|---:|---:|---:|---:|
+| Main, 600 requests | 312 | 482 | 536 | 580 |
+| Both sides of 300 main pairs | 96 | 195 | 240 | 280 |
+| Unrelated changes on main, lower is better | 74 | 54 | 14 | 0 |
+| New post-training probe, 240 requests | 112 | 188 | 174 | 177 |
+
+**What the model learned.** Adaption AutoScientist trained a Qwen3.5-2B LoRA on [8,000 simulator-verified examples](data/CartEditV3.csv). Adaption reported 97.76% preference wins. The stricter test replays each prediction and compares all three product counts and whether clarification was needed. Direct accuracy rose from 52.0% to **80.3%**. A paired bootstrap over 300 contrasts gives a gain of 28.33 percentage points (95% interval +23.83 to +33.00). The [constrained decoder](constrained.py) masks illegal continuations. The [checker](grounded.py) separately applies language rules and can override the model. These are distinct evaluations.
+
+**Where it still fails.** Direct V3 gets only 12/50 required clarifications right on the main set. The main set guided development. The [new probe](blind.py) was frozen before inference and uses 20 additional synthetic scenarios in all six item orders. V3 beats V2 on that probe, but the checker loses 11 correct outcomes relative to direct V3. Rules alone score 156/240. This small synthetic study cannot establish real-world accuracy. Keep every proposed change reviewable.
+
+**Inspect a failure.** Download the explorer and open it in a browser. Choose “Post-training probe” and “Preview regressions” to see where the model got more of a pair right than the checker. The file contains saved predictions across 894 contrast pairs. No network or model download is required.
+
+## Earlier release · CartEdit 2B V2
 
 [AutoScientist adapter on Hugging Face](https://huggingface.co/vinayak113/CartEdit-2B-AutoScientist) · [Kaggle](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-2b-autoscientist) · [Download the 2B pair explorer](https://github.com/Vinayak150/CartEdit/releases/download/v1.0.0/hosted-explorer.html) · [Reproduce](REPRODUCE.md#10-load-the-autoscientist-adapter-and-reproduce-the-execution-results)
 

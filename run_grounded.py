@@ -6,7 +6,8 @@ from grounded import grounded
 
 def run(split, baseline=False):
     data = load_rows("data/" + split + ".jsonl")
-    preds = load_rows("results/hosted-" + split + ".jsonl")
+    v3 = "--v3" in sys.argv
+    preds = load_rows(("results/v3-" if v3 else "results/hosted-") + split + ".jsonl")
     out = []
     for r, p in zip(data, preds, strict=True):
         assert r["prompt"] == p["prompt"]
@@ -18,7 +19,7 @@ def run(split, baseline=False):
             [int(x[1]) for x in items],
             msg,
             None if baseline else p["output"],
-            revised="--revised" in sys.argv,
+            revised=v3 or "--revised" in sys.argv,
         )
         out.append(
             dict(
@@ -28,7 +29,7 @@ def run(split, baseline=False):
                 trace=trace,
             )
         )
-    dst = Path("results") / (("live-" if "--revised" in sys.argv else "") + ("rules-" if baseline else "grounded-") + split)
+    dst = Path("results") / (("v3-" if v3 else "live-" if "--revised" in sys.argv else "") + ("rules-" if baseline else "grounded-") + split)
     dst.with_suffix(".jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out)
     )
@@ -40,5 +41,5 @@ def run(split, baseline=False):
 if __name__ == "__main__":
     for s in sys.argv[1:]:
         if s.startswith("--"): continue
-        for baseline in (False, True):
+        for baseline in ([False] if "--v3" in sys.argv else [False, True]):
             run(s, baseline)

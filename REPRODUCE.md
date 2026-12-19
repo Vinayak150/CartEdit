@@ -241,3 +241,27 @@ for split in test fresh dev; do
   python constrained.py checkpoints/base2 constrained-base "$split"
 done
 ```
+
+## 14. Reproduce the V3 comparison
+
+Download CartEdit-2B-V3.zip from release v3.0.0. Unpack into checkpoints/adapter3. Use the pinned Qwen3.5-2B base from section 10 and the same Python environment. The directory checkpoints/hosted below holds the older merged V2 adapter.
+
+```sh
+python blind.py
+python merge_hosted.py checkpoints/base2 checkpoints/adapter3 checkpoints/merged3
+for split in test fresh challenge stress order dev blind; do
+  python evaluate.py checkpoints/merged3 "v3-$split" --split "$split" --batch 6
+done
+python evaluate.py checkpoints/hosted hosted-blind --split blind --batch 6
+for split in test blind fresh; do
+  python constrained.py checkpoints/merged3 constrained-v3 "$split"
+done
+python run_grounded.py --v3 test fresh challenge stress order dev blind
+python run_grounded.py --revised blind
+python compare_pairs.py test hosted v3
+python compare_pairs.py blind hosted v3
+python explorer.py --v3
+python verify.py
+```
+
+Evaluation commands resume from existing predictions. To run new inference, use a separate checkout with the corresponding prediction JSONL files moved aside first. The blind probe was written after freezing the V3 training set. It is synthetic and authored within the project. We do not claim independent validation.
