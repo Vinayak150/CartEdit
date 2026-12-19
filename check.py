@@ -11,6 +11,10 @@ class TestCart(unittest.TestCase):
         row=next(x for x in load_rows('data/test.jsonl') if x['status']=='ask')
         for raw in ['','[]','[[]]','[[["set","A",true]]]','[[["add","B",1.5]]]','[[["add","C",-9999]]]','[[["set","D",0]]]','[[["copy","B","X"]]]','[[["buy","B",3]]]','[[["set","A",3],["undo"]]]','[[["ask"]],[["ask"]]]','NaN']:
             self.assertFalse(inspect_result(row,raw)['state'],raw)
+    def test_premature_stop(self):
+        row=dict(cart={'A':2},completion='[[],[]]',status='ask',final={'A':2})
+        for first in [['undo'],['ask'],['add','A',-3]]:
+            self.assertFalse(inspect_result(row,json.dumps([[first],[['ask']]]))['valid'])
     def test_unknown_rollback(self):
         cart={'A':3,'B':6}
         for op in [['set','D',3],['add','A',-99],['copy','A','?'],['set','B',True],['apply']]:

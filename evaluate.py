@@ -16,8 +16,8 @@ def inspect_result(r,raw):
                 if type(c)!=list or len(c)!=3:raise ValueError()
                 op,x,v=c
                 if x not in r['cart'] or not ((op=='copy' and v in r['cart']) or (op in ['set','add'] and type(v)==int)):raise ValueError()
-        status,y,_=replay(r['cart'],p)
-        if status=='ask' and p[-1]!=[['ask']]:raise ValueError()
+        status,y,stop=replay(r['cart'],p)
+        if status=='ask' and (stop!=len(p) or p[-1]!=[['ask']]):raise ValueError()
         return dict(valid=True,exact=p==json.loads(r['completion']),state=(status,y)==(r['status'],r['final']),ask=status=='ask',collateral=any(r['final'][k]==v!=y[k] for k,v in r['cart'].items()))
     except (ValueError,KeyError,TypeError,IndexError,RecursionError):
         return dict(valid=False,exact=False,state=False,ask=False,collateral=False)
