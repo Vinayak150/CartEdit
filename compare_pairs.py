@@ -8,9 +8,9 @@ def compare(split,a,b):
     groups=defaultdict(list)
     for r,x,y in zip(data,*[load_rows(f'results/{m}-{split}.jsonl') for m in (a,b)],strict=True):
         assert r['prompt']==x['prompt']==y['prompt']
-        g=r['pair'].rsplit('-',1)[0] if split=='fresh' else r['pair']
+        g=r['pair'].rsplit('-',1)[0] if split in ('fresh','blind') else r['pair']
         groups[g].append(tuple(inspect_result(r,p['output'])['state'] for p in (x,y)))
-    assert all(len(v)==(12 if split=='fresh' else 2) for v in groups.values())
+    assert all(len(v)==(12 if split in ('fresh','blind') else 2) for v in groups.values())
     diffs=[sum(right-left for left,right in v)/len(v) for v in groups.values()]
     rng=random.Random(84)
     boot=sorted(sum(rng.choices(diffs,k=len(diffs)))/len(diffs) for _ in range(10000))

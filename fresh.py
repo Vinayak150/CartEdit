@@ -129,7 +129,7 @@ cases = [
 ]
 
 
-def write():
+def write(names=names,cases=cases,split="fresh"):
     rows = []
     for i, (lang, kind, l, lc, r, rc) in enumerate(cases):
         for j, perm in enumerate(permutations("ABC")):
@@ -149,7 +149,7 @@ def write():
                     prompt=RULE + "\nCart: " + basket + "\nCustomer: " + msg,
                     completion=json.dumps(p, separators=(",", ":")),
                     lang=lang,
-                    pair=f"fresh-{i}-{j}",
+                    pair=f"{split}-{i}-{j}",
                     kind=kind,
                     cart=cart,
                     status=status,
@@ -163,11 +163,11 @@ def write():
             )
     seen = {
         r["prompt"]
-        for s in ["curriculum", "repair", "test", "dev", "stress", "order", "challenge"]
+        for s in ["curriculum", "repair", "v3", "test", "dev", "stress", "order", "challenge"]
         for r in load_rows(ROOT / (s + ".jsonl"))
     }
     assert len({r["prompt"] for r in rows} - seen) == len(rows)
-    (ROOT / "fresh.jsonl").write_text(
+    (ROOT / (split+".jsonl")).write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     )
 
