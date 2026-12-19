@@ -16,6 +16,26 @@ With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee 
 
 **Where the gain comes from.** Rules account for the full aggregate gain on this probe. The checked preview asked unnecessarily 36 times and accepted six wrong edits. Zero unrelated changes still leaves room for wrong quantities on the requested item. On the earlier 600 development-exposed test cases, grounding with the model scored 575 versus 560 for rules alone. All results are synthetic. This is a preview and cannot place orders.
 
+## CartEdit 4B · Which score would you trust?
+
+[Open weights on Hugging Face](https://huggingface.co/vinayak113/CartEdit-4B-AutoScientist) · [Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/scale-explorer.html) · [Adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/tag/v4.0.0) · [Reproduce](REPRODUCE.md#15-compare-three-hosted-adapters)
+
+**The model with the lowest preference score got the most baskets right.** We trained three adapters with Adaption AutoScientist, ran their raw JSON through the same interpreter, and compared every product count and clarification decision. Invalid programs fail. No rules repair these outputs.
+
+| AutoScientist model | Preference wins | Main correct / 600 | Both sides / 300 | Composition / 300 | Post-training / 240 |
+|---|---:|---:|---:|---:|---:|
+| [2B V2](results/autoscientist.json) | 92.60% | 312 | 96 | 118 | 112 |
+| [2B V3](results/autoscientist-v3.json) | 97.76% | 482 | 195 | 180 | 188 |
+| [4B](results/autoscientist-hosted4.json) | 78.06% | **581** | **281** | **198** | **198** |
+
+**Why this matters.** A preference win compares an adapter with its own base. Execution tests all models against the same expected outcome. The 4B run missed its 85% platform target after two iterations, yet [solved 96.83% of main requests](results/hosted4-test.metrics.json). It corrected 99/100 scope cases and all 50 required clarifications. Romanized Marathi accounted for 18 of the 19 errors. Under identical token constraints the unadapted 4B scored 266/600 versus 581 for the tuned model. Training data and recipes vary across runs, so model size alone cannot explain these differences.
+
+**Where it breaks.** The [post-training probe](data/blind.jsonl) tests 20 synthetic contrast scenarios in six product orders. On those cases 4B got 186/192 actionable requests right, but only 12/48 required clarifications. It changed unrelated counts on 33 requests versus 21 for V3. Its state advantage over V3 was 4.17 points with a scenario bootstrap interval of −9.17 to +17.50. There is no clear winner on this small probe. The 600-case main test guided development and is a regression benchmark.
+
+**A second opinion.** We tried letting [V3 veto a proposed edit](veto.py) by asking for clarification. It cannot substitute a different product. On the probe, outcomes improved to 211/240 with 15 unrelated changes. On main, correct outcomes fell to 571/600 and unrelated changes fell to three. This is an exploratory intervention designed after seeing errors. It is excluded from the headline results.
+
+Download the comparison above and choose **Post-training probe → V3 beats 4B** to inspect the trade-off. All 894 pairs are embedded. Use the raw models for research and a human-reviewed preview for demonstrations. No checkout is connected.
+
 ## CartEdit V3 · Can the model preserve the right product?
 
 [Kaggle V3](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-2b-v3-autoscientist) · [Hugging Face V3](https://huggingface.co/vinayak113/CartEdit-2B-V3-AutoScientist) · [Download the offline explorer](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/v3-explorer.html) · [Download adapter and model card](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/CartEdit-2B-V3.zip) · [Training record](results/autoscientist-v3.json)

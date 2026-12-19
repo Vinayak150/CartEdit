@@ -265,3 +265,23 @@ python verify.py
 ```
 
 Evaluation commands resume from existing predictions. To run new inference, use a separate checkout with the corresponding prediction JSONL files moved aside first. The blind probe was written after freezing the V3 training set. It is synthetic and authored within the project. We do not claim independent validation.
+
+## 15. Compare three hosted adapters
+
+Download the [4B adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/CartEdit-4B.zip) into an empty checkpoints/adapter4 directory and extract it there. Install the same dependencies as section 10. Run on Apple silicon with sufficient unified memory. The 4B run used the V2 raw data. AutoScientist selected rank 64, alpha 128, dropout 0.05, five epochs and learning rate 0.00015 on its second iteration.
+
+```sh
+hf download Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --local-dir checkpoints/base4
+python merge_hosted.py checkpoints/base4 checkpoints/adapter4 checkpoints/merged4
+for split in test fresh challenge stress order dev blind; do
+  python evaluate.py checkpoints/merged4 "hosted4-$split" --split "$split" --batch 4
+done
+python constrained.py checkpoints/base4 constrained-qwen4 test
+python constrained.py checkpoints/merged4 constrained-hosted4 test
+python compare_pairs.py blind v3 hosted4
+python veto.py dev test challenge stress order fresh blind
+python explorer.py --scale
+python verify.py
+```
+
+The adapter directory contains no private trainer state. The merge checks both base shards and all 256 adapter tensors. The offline explorer reads frozen direct outputs. Veto scores are separate. A veto on the last turn of a multistep request requires agreement on every prior turn.
