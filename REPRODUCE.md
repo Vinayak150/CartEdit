@@ -136,3 +136,16 @@ The [Hugging Face release](https://huggingface.co/vinayak113/CartEdit-0.8B/tree/
 hf download vinayak113/CartEdit-0.8B --revision 4c2434f794da381513f6c9a8219b71e0eaee7913 --local-dir checkpoints/published
 python predict.py checkpoints/published --request "Coffee do kam karo"
 ```
+
+## 9. AutoScientist on the original V2 labels
+
+Use a separate environment with `adaption==0.21.0`. Provide ADAPTION_API_KEY through your environment and, if applicable, set ADAPTION_VOUCHER. Keep credentials private. The upload and train commands start remote operations that may consume credits. Check the current rate and voucher terms on your account before running them.
+
+```sh
+python hosted.py upload
+python hosted.py train
+python hosted.py status
+python hosted.py download
+```
+
+The [raw processing route](https://docs.adaptionlabs.ai/autoscientist/run-on-non-adapted-data) passes through both original columns. It avoids relabeling simulator outputs. Our run used the same 4,800 prompts and completions as the second Adaptive Data job, without any holdout rows. The SDK confirmed 4,800 processed rows. The base is Qwen/Qwen3.5-2B with rank 16, alpha 32, one epoch per initial recipe, cosine schedule, learning rate 0.00005 and no input loss. We set an 85% target and a maximum of two iterations. AutoScientist compares responses against the base model. Its win rate is distinct from the fraction of correct states measured by evaluate.py. The published 0.8B local experiment uses a different base and runtime.

@@ -1,0 +1,57 @@
+"""Reproduce the CartEdit V2 AutoScientist experiment. Needs adaption==0.21.0."""
+import argparse
+import csv
+import json
+import os
+import uuid
+from pathlib import Path
+from adaption import Adaption
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=['upload','train','status','download'])
+    parser.add_argument('--state',type=Path,default=Path('checkpoints/adaption'))
+    args=parser.parse_args()
+    state=args.state
+    state.mkdir(exist_ok=True,parents=True)
+    client=Adaption()
+    dataset=state/'dataset.txt'
+    run=state/'experiment.txt'
+    if args.action=='upload':
+        if dataset.exists():raise SystemExit('This state directory already has a dataset.')
+        path=Path('data/CartEditV2.csv')
+        with path.open(newline='') as f:
+            raw=list(csv.DictReader(f))
+        rows=[json.loads(line) for line in Path('data/curriculum.jsonl').read_text().splitlines()]
+        assert len(raw)==len(rows)==4800
+        assert all(a=={k:b[k] for k in ('prompt','completion')} for a,b in zip(raw,rows))
+        response=client.datasets.upload_file(path,name='CartEdit verified V2 raw',processing_mode='raw',
+                                              column_mapping={'prompt':'prompt','completion':'completion'})
+        dataset.write_text(response.dataset_id)
+        print(client.datasets.wait_for_completion(response.dataset_id).status)
+        return
+    if args.action=='train':
+        if run.exists():raise SystemExit('This state directory already has a run.')
+        did=dataset.read_text().strip()
+        ds=client.datasets.get_status(did)
+        if ds.status!='succeeded' or ds.row_count!=4800:raise SystemExit('Check processing and row count.')
+        req=state/'request.txt'
+        if not req.exists():req.write_text(str(uuid.uuid4()))
+        kwargs={}
+        if os.getenv('ADAPTION_VOUCHER'):kwargs['voucher']=os.environ['ADAPTION_VOUCHER']
+        result=client.autoscientist.create(dataset_id=did,model='Qwen/Qwen3.5-2B',
+            training_method='instruction',max_iterations=2,target_win_rate=0.85,
+            idempotency_key=req.read_text(),hyperparams=dict(training_type='lora',
+                lora_r=16,lora_alpha=32,n_epochs=1,learning_rate=0.00005,train_on_inputs=False,
+                lr_scheduler_type='cosine',warmup_ratio=0.03,max_grad_norm=1.0),**kwargs)
+        run.write_text(result.id)
+        print(result.status)
+        return
+    rid=run.read_text().strip()
+    result=client.autoscientist.get(rid)
+    print(result.status,result.iterations_completed,result.best_win_rate,result.download_available)
+    if args.action=='download':
+        if result.status!='succeeded' or not result.download_available:raise SystemExit('Checkpoint unavailable.')
+        with client.autoscientist.with_streaming_response.download(rid,timeout=480) as response:
+            response.stream_to_file(state/'best-checkpoint.tgz')
+if __name__=='__main__':main()
