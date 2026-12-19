@@ -18,7 +18,7 @@ With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee 
 
 ## CartEdit V3 · Can the model preserve the right product?
 
-[Download the offline explorer](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/v3-explorer.html) · [Download adapter and model card](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/CartEdit-2B-V3.zip) · [Training record](results/autoscientist-v3.json)
+[Hugging Face V3](https://huggingface.co/vinayak113/CartEdit-2B-V3-AutoScientist) · [Download the offline explorer](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/v3-explorer.html) · [Download adapter and model card](https://github.com/Vinayak150/CartEdit/releases/download/v3.0.0/CartEdit-2B-V3.zip) · [Training record](results/autoscientist-v3.json)
 
 **Five coffees. “Do kam karo” leaves three. “Do hi rakho” leaves two.** The harder problem is scope. Ask to remove coffee but keep tea, then swap the names. Our first 2B adapter failed every main scope case. We added clause reversals, near-matching products, quantity contrasts and six ways to order the same cart. We also requested two epochs instead of one. The V3 model now solves **87/100** scope cases without a rule engine.
 
