@@ -1,0 +1,42 @@
+import json, re, sys
+from pathlib import Path
+from evaluate import load_rows, summarize
+from grounded import grounded
+
+
+def run(split, baseline=False):
+    data = load_rows("data/" + split + ".jsonl")
+    preds = load_rows("results/hosted-" + split + ".jsonl")
+    out = []
+    for r, p in zip(data, preds, strict=True):
+        assert r["prompt"] == p["prompt"]
+        cart, msg = p["prompt"].split("\nCart: ")[1].split("\nCustomer: ")
+        items = re.findall(r"[ABC]=(.*?) \((\d+)\)", cart)
+        assert len(items) == 3
+        program, trace = grounded(
+            [x[0] for x in items],
+            [int(x[1]) for x in items],
+            msg,
+            None if baseline else p["output"],
+        )
+        out.append(
+            dict(
+                prompt=p["prompt"],
+                pair=p["pair"],
+                output=json.dumps(program, separators=(",", ":")),
+                trace=trace,
+            )
+        )
+    dst = Path("results") / (("rules-" if baseline else "grounded-") + split)
+    dst.with_suffix(".jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out)
+    )
+    metrics = summarize(data, out)
+    dst.with_suffix(".metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    print(dst, metrics["overall"], metrics["pairs"]["both"])
+
+
+if __name__ == "__main__":
+    for s in sys.argv[1:]:
+        for baseline in (False, True):
+            run(s, baseline)
