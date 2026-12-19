@@ -1,0 +1,17 @@
+seed: 2026
+fine_tune_type: lora
+num_layers: 8
+batch_size: 2
+iters: 1350
+learning_rate: 0.0001
+val_batches: 10
+steps_per_report: 10
+steps_per_eval: 150
+save_every: 150
+max_seq_length: 384
+mask_prompt: true
+lora_parameters:
+  rank: 16
+  scale: 2.0
+  dropout: 0.0
+grad_checkpoint: true

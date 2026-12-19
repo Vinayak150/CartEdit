@@ -65,3 +65,17 @@ python predict.py checkpoints/merged --request 'Coffee ek hi rakho'
 ```
 
 The merger only accepts the pinned original base weight hash and local MLX LoRA layout. It applies the scaled low-rank update once to each corresponding original text tensor and preserves the unused vision tensors. Use an empty destination path. A different adapter format requires its own loader. Always evaluate the merged model because rounding can change predictions.
+
+### Actual restart and checkpoint schedule
+
+The original local command was interrupted after step 1,100. The latest saved weights were from step 1,050. To reproduce the continuation, keep that adapter, reset the optimizer and use the second shuffle seed with this command.
+
+```sh
+mlx_lm.lora --model checkpoints/base --train --config continued.yaml --data checkpoints/chat --resume-adapter-file checkpoints/local/0001050_adapters.safetensors --adapter-path checkpoints/continued
+```
+
+After the restart, cumulative steps 1200, 1800 and 2400 correspond to continuation files numbered 150, 750 and 1350. The optimizer state and example ordering are not continuous. Local development predictions after the initial smoke test use batches of two. The last four cases of the six-shot composition control were generated one at a time after memory pressure interrupted the first 296. All predictions were retained.
+
+### Selective preview diagnostic
+
+Run `python consensus.py dev local-dev1200` to reproduce the development analysis. Only exact agreement of both valid programs without a clarification goes into the agreement bucket. Report its denominator, the clarification count and cases requiring review alongside the unfiltered model score. Two systems can agree on an incorrect change. This offline check does not authorize any transactions or modify model predictions.
