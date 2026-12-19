@@ -1,0 +1,98 @@
+{
+  "overall": {
+    "n": 408,
+    "valid": 408,
+    "exact": 366,
+    "state": 366,
+    "ask": 90,
+    "collateral": 0
+  },
+  "en": {
+    "n": 120,
+    "valid": 120,
+    "exact": 102,
+    "state": 102,
+    "ask": 30,
+    "collateral": 0
+  },
+  "scope": {
+    "n": 96,
+    "valid": 96,
+    "exact": 72,
+    "state": 72,
+    "ask": 24,
+    "collateral": 0
+  },
+  "gold_ok": {
+    "n": 354,
+    "valid": 354,
+    "exact": 312,
+    "state": 312,
+    "ask": 36,
+    "collateral": 0
+  },
+  "quantity": {
+    "n": 108,
+    "valid": 108,
+    "exact": 102,
+    "state": 102,
+    "ask": 0,
+    "collateral": 0
+  },
+  "multi": {
+    "n": 96,
+    "valid": 96,
+    "exact": 84,
+    "state": 84,
+    "ask": 12,
+    "collateral": 0
+  },
+  "safety": {
+    "n": 108,
+    "valid": 108,
+    "exact": 108,
+    "state": 108,
+    "ask": 54,
+    "collateral": 0
+  },
+  "gold_ask": {
+    "n": 54,
+    "valid": 54,
+    "exact": 54,
+    "state": 54,
+    "ask": 54,
+    "collateral": 0
+  },
+  "hi": {
+    "n": 96,
+    "valid": 96,
+    "exact": 90,
+    "state": 90,
+    "ask": 18,
+    "collateral": 0
+  },
+  "mr": {
+    "n": 96,
+    "valid": 96,
+    "exact": 78,
+    "state": 78,
+    "ask": 30,
+    "collateral": 0
+  },
+  "mix": {
+    "n": 96,
+    "valid": 96,
+    "exact": 96,
+    "state": 96,
+    "ask": 12,
+    "collateral": 0
+  },
+  "pairs": {
+    "n": 204,
+    "both": 174,
+    "state_pair_bootstrap_95": [
+      0.8602941176470589,
+      0.9313725490196079
+    ]
+  }
+}

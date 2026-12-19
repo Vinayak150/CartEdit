@@ -9,10 +9,13 @@
 <div id="mode"></div><div class="presets" id="choices"></div>
 <section><article><h2>Starting basket</h2><div class="product"><small>ID</small><small>Product</small><small>Count</small></div><div id="cart"></div>
 <label for="msg">Customer message</label><textarea id="msg" rows="3"></textarea><p class="foot">Use / between turns. Try “by two” and “to two” on the same item.</p><button class="primary" id="run">Preview changes →</button></article>
-<article class="dark" aria-live="polite"><small id="state">Preview</small><h2 id="title">Order changes</h2><div id="items"></div><p id="warn"></p><div id="steps"></div><details open><summary>JSON edit program</summary><pre id="code"></pre></details></article></section></main>
+<article class="dark" aria-live="polite"><small id="state">Preview</small><h2 id="title">Order changes</h2><div id="items"></div><p id="warn"></p><div id="steps"></div><details open><summary>Preview program</summary><pre id="code"></pre></details><details id="proposal" hidden><summary>Original model output</summary><pre id="modelout"></pre></details></article></section></main>
 <footer><span>Local preview only. No transaction is sent.</span><span>Check the quantities before acting on a prediction.</span></footer>
 <script>
 const $=id=>document.getElementById(id), demos=[
+['Keep first','Keep Tea and remove Coffee',[[['set','B',0]]]],
+['Keep second','Keep Coffee and remove Tea',[[['set','A',0]]]],
+['Unclear units','Add 1.5 kg Sugar',[[['ask']]]],
 ['Correction','Tea 4 karo / Coffee bhi utna / last change undo',[[['set','A',4]],[['copy','B','A']],[['undo']]]],
 ['Do kam','Coffee do kam karo',[[['add','B',-2]]]],
 ['Do hi','Coffee do hi rakho',[[['set','B',2]]]],
@@ -29,14 +32,19 @@ for(const id of 'ABC'){let row=add($('cart'),'div','');row.className='product';a
 function read(){return {names:names.map(n=>n.value),values:counts.map(v=>v.value===''?null:+v.value),message:$('msg').value}}
 function display(r){
 let {names,values}=read();$('items').replaceChildren();$('steps').replaceChildren()
-$('state').textContent=ready?'Model prediction':'Reference answer'
+$('state').textContent=ready?'Model + language checks':'Reference answer'
 $('title').textContent=r.status==='ok'?'Updated basket':r.status==='ask'?'Clarification needed':'Review required'
-$('warn').textContent=r.status==='ask'?'The request is ambiguous. Confirm the intended item.':r.status==='invalid'?'No edit applied. The model output failed validation.':''
-if(r.status==='conflict')$('warn').textContent='The edit conflicts with the quantity in your message. No change applied.'
-if(r.normalized)$('warn').textContent+=' Model input after number normalization — '+r.normalized
+$('warn').textContent=r.status==='ask'?'Please confirm the request before applying any change.':r.status==='invalid'?'Review required. No edit applied.':''
+if(ready && r.status==='invalid')$('warn').textContent+=' '+r.reasons.join(' · ')
+
 names.forEach((n,i)=>{let row=add($('items'),'div','');row.className='item';add(row,'div',n);add(row,'span',values[i]);add(row,'span','→');let v=add(row,'b',r.final[i]);if(values[i]!==r.final[i])v.className='changed'})
-r.steps.forEach((t,i)=>{let row=add($('steps'),'div','');row.className='step';add(row,'b',String(i+1).padStart(2,'0'));add(row,'span',t.ops.map(o=>o.join(' ')).join(', ')+'  ·  '+t.counts.join(' / '))})
-$('code').textContent=r.raw
+r.steps.forEach((t,i)=>{let row=add($('steps'),'div','');row.className='step';add(row,'b',String(i+1).padStart(2,'0'));add(row,'span',t.ops.map(o=>o.join(' ')).join(', ')+'  ·  '+t.counts.join(' / ')+(t.reason?' · '+t.reason:''))})
+$('code').textContent=ready?(r.program?JSON.stringify(r.program):'No changes'):r.raw
+$('proposal').hidden=!ready
+$('modelout').textContent=ready?r.raw:''
+if(ready){let same=false;try{same=r.program!==null&&JSON.stringify(JSON.parse(r.raw))===JSON.stringify(r.program)}catch{}
+$('state').textContent=same?'Model and preview agree':'Preview differs from model'
+$('proposal').open=!same}
 }
 function reference(p){
 let v=read().values,h=[],steps=[]
@@ -44,7 +52,7 @@ for(let ops of p){const [op,x,y]=ops[0],i='ABC'.indexOf(x);if(op==='undo')v=h.po
 display({raw:JSON.stringify(p),steps,final:v,status:p[0][0][0]==='ask'?'ask':'ok'})
 }
 function select(i){idx=i;serial++;[...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));names.forEach((n,k)=>{n.value=['Tea','Coffee','Sugar'][k];counts[k].value=[2,5,3][k]});$('msg').value=demos[i][1];if(ready)run();else reference(demos[i][2])}
-function reset(){serial++;$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
+function reset(){serial++;$('proposal').hidden=true;$('modelout').textContent='';$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
 async function run(){if(!ready)return;reset();const s=serial;$('run').disabled=true;$('title').textContent='Reading the edits…';try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())});let r=await res.json();if(s!==serial)return;if(!res.ok)throw Error(r.error||'Invalid input');display(r)}catch(e){if(s===serial){$('title').textContent='Check input or connection';$('warn').textContent=e.message}}finally{$('run').disabled=false}}
 demos.forEach((d,i)=>add($('choices'),'button',d[0]).onclick=()=>select(i))
 $('run').onclick=run

@@ -190,3 +190,22 @@ do
     python evaluate.py checkpoints/hosted repeat-hosted-few-$split --few --split $split --batch 2
 done
 ```
+
+## 11. Audit the preview
+
+Run from the repository root on Python 3.12. These commands reuse the stored direct 2B predictions. The live server also returns the original proposal alongside the checked program and a reason for every turn.
+
+```sh
+python fresh.py
+python test_grounded.py
+python run_grounded.py dev test order stress challenge fresh
+python robustness.py
+python explorer.py --preview
+python verify.py
+```
+
+The grounding code was frozen in d3af8f4 before writing the fresh probe. Each scenario has two instructions and six permutations of the same three products. The 408 observations are correlated. Use the 34 complete scenarios for the strictest comparison. Earlier benchmarks guided development. The rules-only control receives no model output.
+
+## 12. Generate the V3 intervention
+
+`python curriculum3.py` writes the 8,000-row CSV and annotated JSONL. It combines V2 with 800 clause-order examples and 2,400 rows from 200 synthetic contrast scenarios in six item orders. Checks cover duplicate prompts, evaluation prompt collisions and replay consistency. Concepts and wording patterns can overlap across sets. This is a targeted intervention after error analysis.

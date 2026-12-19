@@ -2,6 +2,20 @@
 
 **“Two fewer” and “two total” are different orders.** CartEdit translates conversational grocery corrections into small JSON programs. A local interpreter previews the change, preserves unrelated items and can reverse the last edit. The benchmark asks whether a model gets **both** sides of a contrast right.
 
+## Try the checked preview
+
+[Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v1.1.0/grounded-explorer.html) · [Inspect the grounding rules](grounded.py) · [Reproduce the audit](REPRODUCE.md#11-audit-the-preview)
+
+With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee do hi rakho”** should leave two. In our local demonstration the raw 2B model proposed subtracting one and adding zero. The preview checked the quantity and direction against the request and produced three and two. Open the comparison to inspect failures as well as fixes.
+
+| Fresh synthetic probe | Correct state / 408 | Both requests correct in all six cart orders / 34 | Unrelated count changed |
+|---|---:|---:|---:|
+| Raw 2B | 174 | 3 | 29 |
+| Rules alone | 366 | 29 | 0 |
+| 2B with grounding | 366 | 29 | 0 |
+
+**Where the gain comes from.** Rules account for the full aggregate gain on this probe. The checked preview asked unnecessarily 36 times and accepted six wrong edits. Zero unrelated changes still leaves room for wrong quantities on the requested item. On the earlier 600 development-exposed test cases, grounding with the model scored 575 versus 560 for rules alone. All results are synthetic. This is a preview and cannot place orders.
+
 ## Challenge release · CartEdit 2B
 
 [AutoScientist adapter on Hugging Face](https://huggingface.co/vinayak113/CartEdit-2B-AutoScientist) · [Kaggle](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-2b-autoscientist) · [Download the 2B pair explorer](https://github.com/Vinayak150/CartEdit/releases/download/v1.0.0/hosted-explorer.html) · [Reproduce](REPRODUCE.md#10-load-the-autoscientist-adapter-and-reproduce-the-execution-results)

@@ -1,0 +1,122 @@
+{
+  "overall": {
+    "n": 600,
+    "valid": 600,
+    "exact": 575,
+    "state": 575,
+    "ask": 70,
+    "collateral": 1
+  },
+  "mr": {
+    "n": 120,
+    "valid": 120,
+    "exact": 120,
+    "state": 120,
+    "ask": 10,
+    "collateral": 0
+  },
+  "reference": {
+    "n": 100,
+    "valid": 100,
+    "exact": 95,
+    "state": 95,
+    "ask": 0,
+    "collateral": 1
+  },
+  "gold_ok": {
+    "n": 550,
+    "valid": 550,
+    "exact": 525,
+    "state": 525,
+    "ask": 20,
+    "collateral": 1
+  },
+  "hi": {
+    "n": 120,
+    "valid": 120,
+    "exact": 110,
+    "state": 110,
+    "ask": 20,
+    "collateral": 0
+  },
+  "missing": {
+    "n": 100,
+    "valid": 100,
+    "exact": 100,
+    "state": 100,
+    "ask": 50,
+    "collateral": 0
+  },
+  "gold_ask": {
+    "n": 50,
+    "valid": 50,
+    "exact": 50,
+    "state": 50,
+    "ask": 50,
+    "collateral": 0
+  },
+  "en": {
+    "n": 120,
+    "valid": 120,
+    "exact": 120,
+    "state": 120,
+    "ask": 10,
+    "collateral": 0
+  },
+  "more-total": {
+    "n": 100,
+    "valid": 100,
+    "exact": 100,
+    "state": 100,
+    "ask": 0,
+    "collateral": 0
+  },
+  "undo": {
+    "n": 100,
+    "valid": 100,
+    "exact": 80,
+    "state": 80,
+    "ask": 20,
+    "collateral": 0
+  },
+  "hi-Latn": {
+    "n": 120,
+    "valid": 120,
+    "exact": 120,
+    "state": 120,
+    "ask": 10,
+    "collateral": 0
+  },
+  "less-total": {
+    "n": 100,
+    "valid": 100,
+    "exact": 100,
+    "state": 100,
+    "ask": 0,
+    "collateral": 0
+  },
+  "scope": {
+    "n": 100,
+    "valid": 100,
+    "exact": 100,
+    "state": 100,
+    "ask": 0,
+    "collateral": 0
+  },
+  "mr-Latn": {
+    "n": 120,
+    "valid": 120,
+    "exact": 105,
+    "state": 105,
+    "ask": 20,
+    "collateral": 1
+  },
+  "pairs": {
+    "n": 300,
+    "both": 277,
+    "state_pair_bootstrap_95": [
+      0.94,
+      0.975
+    ]
+  }
+}
