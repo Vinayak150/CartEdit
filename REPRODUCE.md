@@ -99,3 +99,20 @@ done
 The small Adaptive Data control uses the same Checklist recipe as V1 and a seeded one-eighth sample of the V2 pairs within each language and task group. The preview in serve.py applies quantities.py before generation. It can misinterpret homonyms or product names. Neither preprocessing nor agreement filtering is used for published model scores. To see unmodified output use predict.py.
 
 The reference merged model.safetensors SHA-256 is `c497ed0b5e8ff2560221cfcc33f1b25362dba9a233f971d793d7f19403eef43d`. Retraining may differ across environments.
+
+## 7. Follow-up experiment on word order
+
+This is a post-hoc experiment prompted by the 0/100 scope result. The original main, composition and stress splits are now regression checks. Keep their first measurements intact. A new 100-pair [order probe](data/order.jsonl) uses four new products and separate clause templates. It tests an intentionally narrow request type. Each pair swaps the product names between two clauses. The order of the clauses varies across pairs. The sample contains 118 keep-first requests and 82 remove-first requests. It has no independent linguistic review.
+
+The repair curriculum uses 400 newly generated pairs with varied order and 400 pairs sampled from V2. No probe answers go into training. Continue the original step-2400 adapter with a new optimizer for a fixed 800 steps. Merge only the final adapter into the original base, since the continuation already incorporates previous updates.
+
+```sh
+python repair.py checkpoints/repairdata
+python evaluate.py checkpoints/release original-order --split order --batch 2
+mlx_lm.lora --model checkpoints/base --train --config repair.yaml --data checkpoints/repairdata --resume-adapter-file checkpoints/continued/adapters.safetensors --adapter-path checkpoints/repairadapter
+python merge.py checkpoints/base checkpoints/repairadapter checkpoints/repaired
+for split in order dev test challenge stress
+do
+    python evaluate.py checkpoints/repaired followup-$split --split $split --batch 6
+done
+```

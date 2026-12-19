@@ -6,7 +6,7 @@
 
 ## Inspect the evidence
 
-[Download the offline pair explorer](https://raw.githubusercontent.com/Vinayak150/CartEdit/main/explorer.html) and open the saved HTML file. Filter 470 pairs by outcome, compare each prediction with retrieval and inspect which items changed. All predictions are recorded. No account or model runtime is needed.
+[Download the offline pair explorer](https://github.com/Vinayak150/CartEdit/releases/download/v0.1.0/explorer.html) and open the saved HTML file. Filter 470 pairs by outcome, compare each prediction with retrieval and inspect which items changed. All predictions are recorded. No account or model runtime is needed.
 
 **The local model handles the small free-form probe better than retrieval, but struggles with compositional requests.** On the main test it wins three more pairs while missing eight more individual states. A 95% pair bootstrap interval for its main state score is 49.2% to 59.0%. The same templates recur, which limits interpretation.
 

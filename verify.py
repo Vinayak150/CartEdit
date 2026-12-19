@@ -4,7 +4,7 @@ from evaluate import summarize,load_rows
 import json
 for path in sorted(Path('results').glob('*.metrics.json')):
     run=path.name.split('.')[0]
-    split=next((s for s in ['dev','challenge','stress','test'] if s in run),'test')
+    split=next((s for s in ['dev','challenge','stress','order','test'] if s in run),'test')
     preds=load_rows(path.with_name(run+'.jsonl'))
     rows=load_rows('data/'+split+'.jsonl')
     if run=='local-dev150':rows=rows[:len(preds)]
