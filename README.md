@@ -146,3 +146,17 @@ Built for the [Adaptive Intelligence Challenge](https://hackculture.io/hackathon
 ### Updates after the probe
 
 The live checker addresses the observed failures, including “bring down by one” versus “bring down to one.” [Main regression](results/live-grounded-test.metrics.json) now has 580/600 correct states and no unrelated edits. [Probe regression](results/live-grounded-fresh.metrics.json) covers all 408 cases after repair. The offline comparison retains the original errors. Unknown modifiers, unsupported units and implicit references remain open problems.
+
+## Does training help when both models must output legal edits?
+
+We forced both models to choose among the same executable programs built from each request's item and quantity mentions. [Decoder](constrained.py) · [Reproduction](REPRODUCE.md#token-constraints)
+
+| System | Main correct | Main unrelated edits | Permutation probe correct |
+|---|---:|---:|---:|
+| [Base 2B constrained](results/constrained-base-test.metrics.json) | 231/600 | 177 | 157/408 |
+| [AutoScientist 2B constrained](results/constrained-test.metrics.json) | 374/600 | 121 | 218/408 |
+| [AutoScientist 2B direct](results/hosted-test.metrics.json) | 312/600 | 74 | 174/408 |
+
+Holding the decoder fixed, adaptation gains **23.83 percentage points** on the main set (95% paired bootstrap interval +19.33 to +28.50). On the probe it gains 14.95 points (+5.88 to +25.25). [Resampling](compare_pairs.py) keeps both requests together and groups all six permutations on the probe. These intervals describe the sampled synthetic cases. Templates recur across groups.
+
+**Failure mode.** Masking invalid tokens makes every output well formed. It can also turn invalid output into a valid edit to the wrong product. The direct model's 125 invalid answers count as failures but never as executed unrelated edits. The constrained adapter changed unrelated counts on 84 of 100 scope cases. Keep human review in the loop.

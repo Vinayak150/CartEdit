@@ -213,3 +213,31 @@ The grounding code was frozen in d3af8f4 before writing the fresh probe. Each sc
 ### Revised live checker
 
 The live preview now handles more unit and modifier ambiguity, relative reductions, Marathi preservation and Hindi undo. To retain the original experiment, `run_grounded.py` defaults to the pre-probe behavior. Use `python run_grounded.py --revised dev test order stress challenge fresh` to regenerate the separate live files. The revised 408/408 on the probe is a regression check after reading its errors. It gives no independent estimate of future accuracy.
+
+## 13. Scaling and decoding controls
+
+The 4B run changes model size on the V2 data. The V3 run changes both the training data and requested epoch count on the 2B base. This means the V3 comparison cannot isolate a pure data effect. For the hosted commands above, pass `--recipe hosted4 --state checkpoints/hosted4` or `--recipe v3 --state checkpoints/v3` on **each** action. Upload and train create resources in your Adaption account. Check costs first.
+
+Two additional Adaptive Data jobs were requested independently. Neither supplies examples to these checkpoints. To inspect estimates only with the authenticated SDK use the following commands, where `dataset_id` is the V3 raw upload.
+
+```python
+from pathlib import Path
+from adaption import Adaption
+client = Adaption()
+print(client.datasets.expand(dataset_id, languages=['kn','ta','te','gu','bn','pa','ml','hi','mr'], rows=72000, estimate=True))
+print(client.datasets.invent(name='CartEdit semantic near misses', training_type='preference_pairs',
+      dataset_prompt=Path('preference-brief.txt').read_text().strip(), rows=4520, estimate=True))
+```
+
+### Token constraints
+
+`constrained.py` enumerates per-turn programs from product and number mentions, filters illegal transitions and masks all next tokens outside the resulting prefix tree. The model chooses among remaining tokens. No expected answers, pair IDs or benchmark categories enter candidate generation. The candidate language assumes one edit per turn, so it cannot represent arbitrary orders. The constrained decoder is an experiment. It is not enabled in the preview.
+
+```sh
+for split in dev test fresh order challenge stress; do
+  python constrained.py checkpoints/hosted constrained "$split"
+done
+for split in test fresh dev; do
+  python constrained.py checkpoints/base2 constrained-base "$split"
+done
+```
