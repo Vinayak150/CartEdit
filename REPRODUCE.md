@@ -1,0 +1,53 @@
+# Reproducing the CartEdit experiments
+
+Run from the repository root. The standard-library scripts work on Python 3.12. Training and batched generation below use Apple Silicon with MLX. Model artifacts are separate from the source repository.
+
+## 1. Verify the data
+
+```sh
+python3 generate.py
+python3 extend.py
+python3 audit.py
+python3 replay.py
+python3 check.py
+```
+
+Compare the printed hashes and counts with [audit.json](results/audit.json). Generating V2 requires V1. The generator fixes the random seed and selects product pools by split. V1 and V2 intentionally overlap. Each test pair has two distinct outcomes. The tests verify the effect of consistently renaming all item IDs as well as malformed commands and rollback.
+
+## 2. Rebuild the controls
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python retrieval.py dev test challenge
+hf download Qwen/Qwen3.5-0.8B --revision 2fc06364715b967f1860aea9cf38778875588b17 --local-dir checkpoints/base
+python evaluate.py checkpoints/base direct-repeat
+python evaluate.py checkpoints/base few-repeat --few
+python evaluate.py checkpoints/base chain-repeat --few --split challenge
+```
+
+Use a new result name for each independent run. The evaluator resumes an existing JSONL by position and checks prompt equality before scoring. It uses greedy generation with thinking disabled, eight independent sequences per batch and a 64-token answer limit. The six-shot control prepends the first English example of each family in the shuffled V1 training file. The retrieval baseline uses only V2 for fitting and requires matching counts of item and number mentions. It receives no target labels at inference.
+
+Every prediction must decode to a list of turns containing edit lists. The scorer rejects the wrong number of turns, wrong command arity, unseen item IDs, non-integer counts, invalid undo or out-of-bounds updates. A correct state requires matching all three counts and the expected status. Programs reaching the same result may be different. A collateral change counts a valid prediction that changes any product whose count should remain fixed. Invalid outputs remain in the overall denominator. The confidence interval in each metrics file resamples complete pairs 3,000 times with seed 7. It describes variation within these synthetic pairs only. Related templates are correlated.
+
+## 3. Adaptive Data and Visualize
+
+Use [Adaption](https://adaptionlabs.ai/app) and import data/CartEdit.csv, then independently import data/CartEditV2.csv. Choose instruction data, map prompt and completion by name, and omit context. Disable expansion, rephrasing, metadata injection, reasoning traces and prompt deduplication. Enable Checklist Verification for both and House Special for V2 only. Blueprint should preserve every item ID, quantity, sign, script and turn. Require JSON alone. A missing target means ask, removal means set zero, copy takes destination then source, undo restores the last committed state. Do not merge contrast pairs.
+
+Ask Visualize to parse the target JSON, check cart identifiers, count customer turns and chart first operation by number of turns. Exclude the English instruction prefix for script analysis. Compare against the local audit. Generated enhancements can vary across runs. Retain the original executable targets when enhanced output would alter the label.
+
+## 4. Local comparison run
+
+This is an independent MLX experiment on the V2 source rows. Its measurements must be kept separate from AutoScientist results.
+
+```sh
+python prepare.py checkpoints/chat
+mlx_lm.lora --model checkpoints/base --train --config local.yaml --data checkpoints/chat --adapter-path checkpoints/local
+python evaluate.py checkpoints/base local-repeat --adapter checkpoints/local --split dev
+python serve.py checkpoints/base --adapter checkpoints/local --label "CartEdit local"
+```
+
+Open http://127.0.0.1:8771 using the numeric loopback address. Use only synthetic input. For a merged model omit the adapter flag and pass its directory as the first argument. The server has no write access to a commerce service.
+
+The local comparison uses a batch of two and gradient checkpointing to fit 24 GB unified memory. LoRA covers the final eight layers. Evaluate steps 600, 1200, 1800 and 2400 on development only by copying the numbered adapter file to adapters.safetensors alongside adapter_config.json in a fresh directory. Prefer the highest development state count, then pair success, then exact program count, then the earlier step. An early step-150 smoke check is excluded from selection.

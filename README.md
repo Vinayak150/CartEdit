@@ -1,0 +1,65 @@
+# CartEdit
+
+**“Two fewer” and “two total” are different orders.** CartEdit translates conversational grocery corrections into small JSON programs. A local interpreter previews the change, preserves unrelated items and can reverse the last edit. The benchmark asks whether a model gets **both** sides of a contrast right.
+
+[Interactive examples](index.html) · [Dataset audit](results/audit.json) · [Evaluation](evaluate.py) · [Execution engine](replay.py) · [Reproduction](REPRODUCE.md)
+
+## One shopping basket, two outcomes
+
+Start with **A** tea × 2, **B** coffee × 5, **C** sugar × 3.
+
+| Message | Edit program | Final A / B / C |
+|---|---|---|
+| Coffee do kam karo | `[[["add","B",-2]]]` | 2 / 3 / 3 |
+| Coffee do hi rakho | `[[["set","B",2]]]` | 2 / 2 / 3 |
+| Tea 4 karo / Coffee bhi utna / last change undo | `[[["set","A",4]],[["copy","B","A"]],[["undo"]]]` | 4 / 5 / 3 |
+| आणखी एक डबा द्या | `[[["ask"]]]` | 2 / 5 / 3, clarification required |
+
+Open the downloaded **index.html** to explore reference programs. For model predictions, run **serve.py** as described in the [reproduction notes](REPRODUCE.md). All paths end at a preview. Nothing is sent to a store.
+
+## The experiment
+
+A short answer may be valid JSON and still change the wrong product. The evaluation measures exact command equality, the executed basket plus clarification status, both members of each pair, and changes to items that should have stayed untouched. The code counts malformed predictions as failures. Each case includes a three-item basket and up to three customer turns. Each turn produces a list of edits. The interpreter rejects unknown item IDs and out-of-range quantities and rolls back the failed turn. It cannot tell whether a valid command reflects the customer's actual intent.
+
+### A data problem found with Adaption Visualize
+
+The first 2,400 examples passed format checks. Visualize then exposed a shortcut. **All 800 two-turn programs began with set.** A model could use conversation length to guess the first operation. The second curriculum adds relative changes, copying, code switching and reversals. It includes all of V1. The original test set stayed separate.
+
+| First operation on two-turn examples | V1 | V2 |
+|---|---:|---:|
+| Set | 800 | 1,246 |
+| Add or subtract | 0 | 970 |
+| Copy | 0 | 184 |
+| **Share starting with set** | **100%** | **51.92%** |
+
+Adaption Adaptive Data received only the prompt and completion columns. Blueprint defined the JSON contract, script preservation, signed deltas and reversal rules. Prompt rewriting and deduplication were disabled to keep contrast pairs intact. V1 used Checklist Verification. V2 added House Special. Two Visualize analyses and the local [audit](audit.py) agree on the input counts. The platform's initial quality heuristic rated both input sets 5/10 and incorrectly identified some languages in V1. Script counts below come from customer text alone.
+
+## Data
+
+| Partition | Rows | Purpose |
+|---|---:|---|
+| [V1](data/train.jsonl) | 2,400 | Six types of contrasts across five language/script groups |
+| [V2](data/curriculum.jsonl) | 4,800 | V1 plus 2,400 additional two- and three-turn examples |
+| [Development](data/dev.jsonl) | 300 | Checkpoint selection |
+| [Main test](data/test.jsonl) | 600 | 300 contrast pairs with held-out products and phrase variants |
+| [Composition test](data/challenge.jsonl) | 300 | 150 longer pairs with alternate wording and mixed turns |
+
+The 4,800 training prompts include 1,280 Devanagari-only, 2,400 Latin-only and 1,120 mixed-script customer messages. Language groups cover English, Hindi, Marathi and Romanized Hindi and Marathi. Message variants are synthetic, generated from programs and manually specified templates with AI assistance. Labels use deterministic execution. No customer records were collected. Exact prompts do not overlap across V2, development and either test. Related wording and operations occur across splits. The two tests share a held-out product pool. Neither is a real-world sample or an independent assessment of language proficiency.
+
+## Controls on the main test
+
+| System | Valid programs | Exact programs | Correct executed states | Both sides correct |
+|---|---:|---:|---:|---:|
+| [Qwen3.5-0.8B, direct](results/qwen-base.metrics.json) | 0/600 | 0/600 | 0/600 | 0/300 |
+| [Same base, six demonstrations](results/qwen-few.metrics.json) | 414/600 | 112/600 | 124/600 | 5/300 |
+| [TF-IDF template retrieval](results/retrieval-test.metrics.json) | 581/600 | 324/600 | 334/600 | 124/300 |
+
+The direct model usually produced a flat list instead of the required turn structure. Its zero measures strict interface failure. The six-shot and retrieval controls provide more informative comparisons. The retrieval control learns 212 normalized patterns with character and word features, then restores quantities and item references. Raw predictions accompany every score. See [how to reproduce](REPRODUCE.md).
+
+## Scope and prior work
+
+CartEdit explores a narrow retail setting with three known product IDs, integer counts, slash-delimited turns and one intended primitive per turn. The current benchmark underrepresents ambiguity, units, unrecognized products and complex compound requests. The labels have no independent native-speaker adjudication. Use a human review step for any real order.
+
+The design draws on [selective state updates](https://aclanthology.org/2020.acl-main.53/), [contrast sets](https://aclanthology.org/2020.findings-emnlp.117/), [CheckDST](https://github.com/wise-east/CheckDST), [code-mixed goal-oriented dialogue](https://aclanthology.org/C18-1319/) and [Taskmaster](https://github.com/google-research-datasets/Taskmaster). These sources informed the design. No rows were imported from their datasets.
+
+Built for the [Adaptive Intelligence Challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge). The code and original synthetic examples are released under [Apache 2.0](LICENSE). The [Qwen base](https://huggingface.co/Qwen/Qwen3.5-0.8B) is separately licensed under Apache 2.0.
