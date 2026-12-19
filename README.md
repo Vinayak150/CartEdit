@@ -2,23 +2,11 @@
 
 **“Two fewer” and “two total” are different orders.** CartEdit translates conversational grocery corrections into small JSON programs. A local interpreter previews the change, preserves unrelated items and can reverse the last edit. The benchmark asks whether a model gets **both** sides of a contrast right.
 
-## Try the checked preview
-
-[Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v1.1.0/grounded-explorer.html) · [Inspect the grounding rules](grounded.py) · [Reproduce the audit](REPRODUCE.md#11-audit-the-preview)
-
-With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee do hi rakho”** should leave two. In our local demonstration the raw 2B model proposed subtracting one and adding zero. The preview checked the quantity and direction against the request and produced three and two. Open the comparison to inspect failures as well as fixes.
-
-| Fresh synthetic probe | Correct state / 408 | Both requests correct in all six cart orders / 34 | Unrelated count changed |
-|---|---:|---:|---:|
-| Raw 2B | 174 | 3 | 29 |
-| Rules alone | 366 | 29 | 0 |
-| 2B with grounding | 366 | 29 | 0 |
-
-**Where the gain comes from.** Rules account for the full aggregate gain on this probe. The checked preview asked unnecessarily 36 times and accepted six wrong edits. Zero unrelated changes still leaves room for wrong quantities on the requested item. On the earlier 600 development-exposed test cases, grounding with the model scored 575 versus 560 for rules alone. All results are synthetic. This is a preview and cannot place orders.
-
 ## CartEdit 4B · Which score would you trust?
 
-[Open weights on Hugging Face](https://huggingface.co/vinayak113/CartEdit-4B-AutoScientist) · [Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/scale-explorer.html) · [Adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/tag/v4.0.0) · [Reproduce](REPRODUCE.md#15-compare-three-hosted-adapters)
+[Try 12 recorded previews](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/cartedit-demo.html) · [Kaggle 4B](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-4b-autoscientist) · [Open weights on Hugging Face](https://huggingface.co/vinayak113/CartEdit-4B-AutoScientist) · [Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/scale-explorer.html) · [Adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/tag/v4.0.0) · [Reproduce](REPRODUCE.md#15-compare-three-hosted-adapters)
+
+**Try it first.** Open the recorded preview and switch between “Do kam” and “Do hi”. The raw 4B adapter removes the coffee in both cases. The checker recovers the intended counts of three and two. Compare “Reduce by” and “Reduce to” to see where the model succeeds on its own. These 12 examples illustrate behavior and are excluded from the benchmark scores.
 
 **The model with the lowest preference score got the most baskets right.** We trained three adapters with Adaption AutoScientist, ran their raw JSON through the same interpreter, and compared every product count and clarification decision. Invalid programs fail. No rules repair these outputs.
 
@@ -35,6 +23,20 @@ With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee 
 **A second opinion.** We tried letting [V3 veto a proposed edit](veto.py) by asking for clarification. It cannot substitute a different product. On the probe, outcomes improved to 211/240 with 15 unrelated changes. On main, correct outcomes fell to 571/600 and unrelated changes fell to three. This is an exploratory intervention designed after seeing errors. It is excluded from the headline results.
 
 Download the comparison above and choose **Post-training probe → V3 beats 4B** to inspect the trade-off. All 894 pairs are embedded. Use the raw models for research and a human-reviewed preview for demonstrations. No checkout is connected.
+
+## Earlier 2B preview audit
+
+[Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v1.1.0/grounded-explorer.html) · [Inspect the grounding rules](grounded.py) · [Reproduce the audit](REPRODUCE.md#11-audit-the-preview)
+
+With five coffees, **“Coffee do kam karo”** should leave three. **“Coffee do hi rakho”** should leave two. In our local demonstration the raw 2B model proposed subtracting one and adding zero. The preview checked the quantity and direction against the request and produced three and two. Open the comparison to inspect failures as well as fixes.
+
+| Fresh synthetic probe | Correct state / 408 | Both requests correct in all six cart orders / 34 | Unrelated count changed |
+|---|---:|---:|---:|
+| Raw 2B | 174 | 3 | 29 |
+| Rules alone | 366 | 29 | 0 |
+| 2B with grounding | 366 | 29 | 0 |
+
+**Where the gain comes from.** Rules account for the full aggregate gain on this probe. The checked preview asked unnecessarily 36 times and accepted six wrong edits. Zero unrelated changes still leaves room for wrong quantities on the requested item. On the earlier 600 development-exposed test cases, grounding with the model scored 575 versus 560 for rules alone. All results are synthetic. This is a preview and cannot place orders.
 
 ## CartEdit V3 · Can the model preserve the right product?
 

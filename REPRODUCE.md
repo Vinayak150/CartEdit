@@ -285,3 +285,7 @@ python verify.py
 ```
 
 The adapter directory contains no private trainer state. The merge checks both base shards and all 256 adapter tensors. The offline explorer reads frozen direct outputs. Veto scores are separate. A veto on the last turn of a multistep request requires agreement on every prior turn.
+
+### Rebuild the recorded 4B demo
+
+Run `python offline.py` with the committed records to check each preview against replay and build cartedit-demo.html. To regenerate actual predictions use `python record_demo.py checkpoints/merged4` first. This uses the same local inference function as the live server. The offline page contains saved results for twelve fixed examples and makes no inference requests.

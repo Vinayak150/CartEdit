@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CartEdit · Order preview</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ed;color:#173a32;font:16px/1.5 system-ui;margin:0}main,header,footer{max-width:1120px;margin:auto;padding:24px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #c8d0c6}strong{font-size:23px;letter-spacing:-1px}.logo{display:inline-grid;place-items:center;vertical-align:middle;background:#133e33;border-radius:11px;width:40px;height:40px;margin-right:8px}h1{font:normal clamp(38px,5vw,62px)/1.08 Georgia;letter-spacing:-.045em;margin:18px 0 12px}p{color:#54665d;margin:6px 0 20px}small,.tag{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.tag{border-radius:16px;background:#e0e8d9;padding:8px 12px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}article{min-width:0;background:#fffefa;border:1px solid #d8ddd4;border-radius:20px;padding:26px}h2{font-size:19px;margin:0 0 16px}button,textarea,input{font:inherit;color:inherit;border:1px solid #ccd4c9;border-radius:9px;background:transparent;padding:10px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover{border-color:#18604c}button:focus-visible,textarea:focus,input:focus{outline:3px solid #7cca8c}textarea{width:100%;resize:vertical;background:white;font-size:18px;line-height:1.6;margin:8px 0 0;min-height:115px}input{width:100%;min-width:0;padding:7px 9px}.product{display:grid;grid-template-columns:24px 1fr 85px;gap:10px;margin:7px 0;align-items:center}label{display:block;font-weight:600;margin-top:19px}.primary{background:#194e40;color:white;width:100%;padding:14px;font-size:16px}.presets{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.presets button{font-size:14px;border-radius:30px;padding:8px 15px}.presets button[aria-pressed=true]{background:#d6f784;border-color:#b5da57;color:#14362b}.dark{background:#123d33;color:#fcfff9;border:0}.dark p,.dark small{color:#bfd2c8}.dark h2{font:32px Georgia;margin:8px 0 18px}.item{display:grid;grid-template-columns:1fr 40px 30px 40px;align-items:center;border-top:1px solid #436157;padding:16px 0;gap:6px}.item b{font-size:21px;text-align:right}.item span{text-align:right;color:#b8cdc5}.changed{color:#d6f784}.foot{font-size:13px;margin:6px 0 15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c3028;color:#d6f784;border-radius:10px;padding:14px;font:14px/1.7 ui-monospace,monospace}details{margin-top:18px}summary{cursor:pointer;font-weight:600}footer{color:#576a60;font-size:13px}.step{margin:8px 0;font-size:14px}.step b{color:#d6f784;margin-right:8px}#label{max-width:100%;overflow-wrap:anywhere}#state{color:#d6f784}#warn{color:#ffd799;margin:16px 0 0}#mode{background:#e0e8d9;color:#294639;border-radius:10px;padding:12px 15px;font-size:14px;margin-bottom:18px}#mode:empty{display:none}@media(max-width:790px){section{grid-template-columns:1fr}main,header,footer{padding:16px}article{padding:19px}.tag{font-size:10px}}
+</style>
+<header><strong><span class="logo"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#d6f784" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h4l4 16h14l3-11H12M15 15h8m-4-4v8"/><circle cx="13" cy="26" r="1"/><circle cx="23" cy="26" r="1"/></svg></span>CartEdit</strong><span class="tag" id="label">CartEdit 4B · recorded</span></header>
+<main><h1>What changed in the order?</h1><p>Follow each correction across English, Hindi, Marathi and mixed scripts.</p>
+<div id="mode"></div><div class="presets" id="choices"></div>
+<section><article><h2>Starting basket</h2><div class="product"><small>ID</small><small>Product</small><small>Count</small></div><div id="cart"></div>
+<label for="msg">Customer message</label><textarea id="msg" rows="3"></textarea><p class="foot">Pick a message above. A slash separates turns. Counts follow Tea / Coffee / Sugar.</p><button class="primary" id="run">Preview changes →</button></article>
+<article class="dark" aria-live="polite"><small id="state">Preview</small><h2 id="title">Order changes</h2><div id="items"></div><p id="warn"></p><div id="audit"></div><div id="steps"></div><details open><summary>Preview program</summary><pre id="code"></pre></details><details id="proposal" hidden><summary>Original model output</summary><pre id="modelout"></pre></details></article></section></main>
+<footer><span>Local preview only. No transaction is sent.</span><span>Check the quantities before acting on a prediction.</span></footer>
+<script>
+const $=id=>document.getElementById(id), demos=[
+['Keep first','Keep Tea and remove Coffee',[[['set','B',0]]]],
+['Keep second','Keep Coffee and remove Tea',[[['set','A',0]]]],
+['Unclear units','Add 1.5 kg Sugar',[[['ask']]]],
+['Correction','Tea 4 karo / Coffee bhi utna / last change undo',[[['set','A',4]],[['copy','B','A']],[['undo']]]],
+['Do kam','Coffee do kam karo',[[['add','B',-2]]]],
+['Do hi','Coffee do hi rakho',[[['set','B',2]]]],
+['Reduce by','Reduce Coffee by 2',[[['add','B',-2]]]],
+['Reduce to','Reduce Coffee to 2',[[['set','B',2]]]],
+['मराठी','Tea नको Coffee ठेवा',[[['set','A',0]]]],
+['हिन्दी','Sugar में 2 और जोड़ो',[[['add','C',2]]]],
+['Missing item','Ek aur daalo',[[['ask']]]],
+['Romanized Marathi','Coffee nako Tea theva',[[['set','B',0]]]]]
+let ready=false,idx=0,serial=0
+function add(el,tag,text){let n=document.createElement(tag);n.textContent=text;el.append(n);return n}
+const names=[],counts=[]
+for(const id of 'ABC'){let row=add($('cart'),'div','');row.className='product';add(row,'small',id);let n=add(row,'input',''),v=add(row,'input','');n.setAttribute('aria-label','Item '+id);v.type='number';v.min=0;v.max=999;v.setAttribute('aria-label','Starting quantity '+id);names.push(n);counts.push(v)}
+function read(){return {names:names.map(n=>n.value),values:counts.map(v=>v.value===''?null:+v.value),message:$('msg').value}}
+function display(r){
+let {names,values}=read();$('items').replaceChildren();$('steps').replaceChildren()
+$('state').textContent=ready?'Model + language checks':'Reference answer'
+$('title').textContent=r.status==='ok'?'Updated basket':r.status==='ask'?'Clarification needed':'Review required'
+$('warn').textContent=r.status==='ask'?'Please confirm the request before applying any change.':r.status==='invalid'?'Review required. No edit applied.':''
+if(ready && r.status==='invalid')$('warn').textContent+=' '+r.reasons.join(' · ')
+
+names.forEach((n,i)=>{let row=add($('items'),'div','');row.className='item';add(row,'div',n);add(row,'span',values[i]);add(row,'span','→');let v=add(row,'b',r.final[i]);if(values[i]!==r.final[i])v.className='changed'})
+r.steps.forEach((t,i)=>{let row=add($('steps'),'div','');row.className='step';add(row,'b',String(i+1).padStart(2,'0'));add(row,'span',t.ops.map(o=>o.join(' ')).join(', ')+'  ·  '+t.counts.join(' / ')+(t.reason?' · '+t.reason:''))})
+$('code').textContent=ready?(r.program?JSON.stringify(r.program):'No changes'):r.raw
+$('proposal').hidden=!ready
+$('modelout').textContent=ready?r.raw:''
+if(ready){let same=false;try{same=r.program!==null&&JSON.stringify(JSON.parse(r.raw))===JSON.stringify(r.program)}catch{}
+$('state').textContent=same?'Model and preview agree':'Preview differs from model'
+$('proposal').open=!same}
+}
+function reference(){
+ const r=records[idx]
+ display(r)
+ const audit=$('audit')
+ audit.replaceChildren()
+ add(audit,'p','Raw 4B  ·  '+r.before)
+ add(audit,'p','Expected  ·  '+r.expected_status+' · '+r.expected.join(' / '))
+ const match=r.status===r.expected_status && r.final.join()===r.expected.join()
+ $('state').textContent=match?'Preview matches expected state':'Preview error · review required'
+ $('proposal').hidden=false
+ $('proposal').open=true
+ $('code').textContent=JSON.stringify(r.program)
+ $('modelout').textContent=r.raw
+}
+function select(i){idx=i;serial++;[...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));names.forEach((n,k)=>{n.value=['Tea','Coffee','Sugar'][k];counts[k].value=[2,5,3][k]});$('msg').value=demos[i][1];if(ready)run();else reference(demos[i][2])}
+function reset(){serial++;$('proposal').hidden=true;$('modelout').textContent='';$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
+async function run(){if(!ready)return;reset();const s=serial;$('run').disabled=true;$('title').textContent='Reading the edits…';try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())});let r=await res.json();if(s!==serial)return;if(!res.ok)throw Error(r.error||'Invalid input');display(r)}catch(e){if(s===serial){$('title').textContent='Check input or connection';$('warn').textContent=e.message}}finally{$('run').disabled=false}}
+demos.forEach((d,i)=>add($('choices'),'button',d[0]).onclick=()=>select(i))
+$('run').onclick=run
+for(let el of [...names,...counts,$('msg')]){el.oninput=reset;el.readOnly=true}
+$('run').hidden=true
+$('mode').textContent='12 recorded requests · Compare the raw model with the checked preview. No live inference or checkout.'
+const records=[{"raw": "[[[\"set\",\"B\",0]]]", "program": [[["set", "B", 0]]], "reasons": ["protect first item"], "status": "ok", "steps": [{"ops": [["set", "B", 0]], "counts": [2, 0, 3], "reason": "protect first item"}], "final": [2, 0, 3], "message": "Keep Tea and remove Coffee", "expected": [2, 0, 3], "expected_status": "ok", "before": "ok · 2 / 0 / 3"}, {"raw": "[[[\"set\",\"A\",0]]]", "program": [[["set", "A", 0]]], "reasons": ["protect first item"], "status": "ok", "steps": [{"ops": [["set", "A", 0]], "counts": [0, 5, 3], "reason": "protect first item"}], "final": [0, 5, 3], "message": "Keep Coffee and remove Tea", "expected": [0, 5, 3], "expected_status": "ok", "before": "ok · 0 / 5 / 3"}, {"raw": "[[[\"add\",\"C\",1.5]]]", "program": [[["ask"]]], "reasons": ["unsupported quantity"], "status": "ask", "steps": [{"ops": [["ask"]], "counts": [2, 5, 3], "reason": "unsupported quantity"}], "final": [2, 5, 3], "message": "Add 1.5 kg Sugar", "expected": [2, 5, 3], "expected_status": "ask", "before": "Invalid"}, {"raw": "[[[\"set\",\"A\",4]],[[\"copy\",\"B\",\"A\"]],[[\"undo\"]]]", "program": [[["set", "A", 4]], [["copy", "B", "A"]], [["undo"]]], "reasons": ["requested count", "prior reference", "reverse change"], "status": "ok", "steps": [{"ops": [["set", "A", 4]], "counts": [4, 5, 3], "reason": "requested count"}, {"ops": [["copy", "B", "A"]], "counts": [4, 4, 3], "reason": "prior reference"}, {"ops": [["undo"]], "counts": [4, 5, 3], "reason": "reverse change"}], "final": [4, 5, 3], "message": "Tea 4 karo / Coffee bhi utna / last change undo", "expected": [4, 5, 3], "expected_status": "ok", "before": "ok · 4 / 5 / 3"}, {"raw": "[[[\"set\",\"B\",0]]]", "program": [[["add", "B", -2]]], "reasons": ["signed change"], "status": "ok", "steps": [{"ops": [["add", "B", -2]], "counts": [2, 3, 3], "reason": "signed change"}], "final": [2, 3, 3], "message": "Coffee do kam karo", "expected": [2, 3, 3], "expected_status": "ok", "before": "ok · 2 / 0 / 3"}, {"raw": "[[[\"set\",\"B\",0]]]", "program": [[["set", "B", 2]]], "reasons": ["explicit total"], "status": "ok", "steps": [{"ops": [["set", "B", 2]], "counts": [2, 2, 3], "reason": "explicit total"}], "final": [2, 2, 3], "message": "Coffee do hi rakho", "expected": [2, 2, 3], "expected_status": "ok", "before": "ok · 2 / 0 / 3"}, {"raw": "[[[\"add\",\"B\",-2]]]", "program": [[["add", "B", -2]]], "reasons": ["signed change"], "status": "ok", "steps": [{"ops": [["add", "B", -2]], "counts": [2, 3, 3], "reason": "signed change"}], "final": [2, 3, 3], "message": "Reduce Coffee by 2", "expected": [2, 3, 3], "expected_status": "ok", "before": "ok · 2 / 3 / 3"}, {"raw": "[[[\"set\",\"B\",2]]]", "program": [[["set", "B", 2]]], "reasons": ["explicit total"], "status": "ok", "steps": [{"ops": [["set", "B", 2]], "counts": [2, 2, 3], "reason": "explicit total"}], "final": [2, 2, 3], "message": "Reduce Coffee to 2", "expected": [2, 2, 3], "expected_status": "ok", "before": "ok · 2 / 2 / 3"}, {"raw": "[[[\"set\",\"A\",0]]]", "program": [[["set", "A", 0]]], "reasons": ["protect second item"], "status": "ok", "steps": [{"ops": [["set", "A", 0]], "counts": [0, 5, 3], "reason": "protect second item"}], "final": [0, 5, 3], "message": "Tea नको Coffee ठेवा", "expected": [0, 5, 3], "expected_status": "ok", "before": "ok · 0 / 5 / 3"}, {"raw": "[[[\"add\",\"C\",2]]]", "program": [[["add", "C", 2]]], "reasons": ["signed change"], "status": "ok", "steps": [{"ops": [["add", "C", 2]], "counts": [2, 5, 5], "reason": "signed change"}], "final": [2, 5, 5], "message": "Sugar में 2 और जोड़ो", "expected": [2, 5, 5], "expected_status": "ok", "before": "ok · 2 / 5 / 5"}, {"raw": "[[[\"ask\"]]]", "program": [[["ask"]]], "reasons": ["missing item"], "status": "ask", "steps": [{"ops": [["ask"]], "counts": [2, 5, 3], "reason": "missing item"}], "final": [2, 5, 3], "message": "Ek aur daalo", "expected": [2, 5, 3], "expected_status": "ask", "before": "ask · 2 / 5 / 3"}, {"raw": "[[[\"set\",\"B\",0]]]", "program": [[["set", "B", 0]]], "reasons": ["protect second item"], "status": "ok", "steps": [{"ops": [["set", "B", 0]], "counts": [2, 0, 3], "reason": "protect second item"}], "final": [2, 0, 3], "message": "Coffee nako Tea theva", "expected": [2, 0, 3], "expected_status": "ok", "before": "ok · 2 / 0 / 3"}]
+select(4)
+</script></html>
