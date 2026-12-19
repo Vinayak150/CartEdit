@@ -116,3 +116,16 @@ do
     python evaluate.py checkpoints/repaired followup-$split --split $split --batch 6
 done
 ```
+
+## 8. Download the released variation
+
+The [Kaggle Transformers variation](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-0-8b/transformers/default/1) contains the eleven release artifacts. The downloaded version 1 archive was verified file by file against the local build. Install kagglehub, torch and transformers, then run this from the source directory.
+
+```python
+import hashlib, kagglehub, subprocess, sys
+from pathlib import Path
+path = Path(kagglehub.model_download('vinayakmahindrakar/cartedit-0-8b/transformers/default/1'))
+with (path / 'model.safetensors').open('rb') as f:
+    assert hashlib.file_digest(f, 'sha256').hexdigest() == 'c497ed0b5e8ff2560221cfcc33f1b25362dba9a233f971d793d7f19403eef43d'
+subprocess.run([sys.executable, 'predict.py', str(path), '--request', 'Coffee do kam karo'], check=True)
+```
