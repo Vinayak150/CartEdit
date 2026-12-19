@@ -35,6 +35,12 @@ class TestGrounded(unittest.TestCase):
     def test_untrusted_model(self):
         for raw in ['[[["clear"]]]','[[["add","A",99]]]','[[["set","B",true]]]','[{}]','null','{}','[]','malformed']:
             self.assertEqual(self.result('Coffee 2 more',raw)['final'],[2,7,3])
+    def test_ambiguous_units_and_modifiers(self):
+        for msg in ["remove organic Tea", "add two liters Coffee", "remove decaf Coffee", "Tea 2 ml extra", "remove green Tea", "Sugar मत हटाओ"]:
+            self.assertEqual(self.result(msg)['status'],'ask',msg)
+    def test_relative(self):
+        self.assertEqual(self.result("Bring Coffee down by one.")['final'][1],4)
+        self.assertEqual(self.result("Bring Coffee down to one.")['final'][1],1)
     def test_reversal(self):
         r=self.result('Tea total 4 / match Coffee to Tea / undo')
         self.assertEqual(r['final'],[4,5,3])

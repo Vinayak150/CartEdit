@@ -142,3 +142,7 @@ CartEdit explores a narrow retail setting with three known product IDs, integer 
 The design draws on [selective state updates](https://aclanthology.org/2020.acl-main.53/), [contrast sets](https://aclanthology.org/2020.findings-emnlp.117/), [CheckDST](https://github.com/wise-east/CheckDST), [code-mixed goal-oriented dialogue](https://aclanthology.org/C18-1319/) and [Taskmaster](https://github.com/google-research-datasets/Taskmaster). These sources informed the design. No rows were imported from their datasets.
 
 Built for the [Adaptive Intelligence Challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge). The code and original synthetic examples are released under [Apache 2.0](LICENSE). The [Qwen base](https://huggingface.co/Qwen/Qwen3.5-0.8B) is separately licensed under Apache 2.0.
+
+### Updates after the probe
+
+The live checker addresses the observed failures, including “bring down by one” versus “bring down to one.” [Main regression](results/live-grounded-test.metrics.json) now has 580/600 correct states and no unrelated edits. [Probe regression](results/live-grounded-fresh.metrics.json) covers all 408 cases after repair. The offline comparison retains the original errors. Unknown modifiers, unsupported units and implicit references remain open problems.

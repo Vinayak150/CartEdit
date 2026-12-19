@@ -9,7 +9,7 @@ def clean(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
-def extract(names, turn):
+def extract(names, turn, revised=False):
     lookup = {clean(n): k for k, n in zip("ABC", names)}
     if len(lookup) != 3 or any(not n for n in lookup):
         raise ValueError("Ambiguous product names")
@@ -27,6 +27,8 @@ def extract(names, turn):
         return " @ "
 
     masked = re.sub(pattern, mask, text)
+    if revised:
+        masked = re.sub(r"[.,?!;:।…]+", " ", masked)
     masked = re.sub(r"(एक|दोन|तीन|चार|पाच)च(?=\s|$)", r"\1 च", masked)
     masked = re.sub(r"(हटा|रहने|घटा|पलट|बढ़ा|निकाल|कर|जोड़)\s+दो(?=\s|$)", r"\1", masked)
     masked = re.sub(r"[.,?!;:।…]+", " ", masked)
@@ -34,8 +36,8 @@ def extract(names, turn):
     return hits, tokens
 
 
-def resolve(names, text, previous, suggestion):
-    refs, tokens = extract(names, text)
+def resolve(names, text, previous, suggestion, revised=False):
+    refs, tokens = extract(names, text, revised)
     words = set(tokens)
     phrase = " " + " ".join(tokens) + " "
 
@@ -68,6 +70,23 @@ def resolve(names, text, previous, suggestion):
         return ask, "conditional or negated"
     if len(nums) > 1 or any(n > 999 for n in nums) or len(refs) > 2:
         return ask, "multiple or invalid values"
+    if revised:
+        if has("litre liter ml milliliters g gram kilogram kilograms pounds pound oz dozen dozens आधा पाव अर्धा kg किलो लीटर लिटर"):
+            return ask, "unsupported unit"
+        if has("organic decaf unsweetened skimmed gluten-free देसी देशी desi deshi") or contains("green @","oat @","almond @","black @","brown @","sugar free @"):
+            return ask, "unmatched product modifier"
+        if not refs and not nums and (phrase.strip() in {"फिर से पहले जैसा करो","पहले जैसा करो","pehle jaisa kar do","pehle jaisa karo"}):
+            return ["undo"], "return to prior state"
+        if len(refs)==1 and not nums and contains("मत बदलना","मत बदलो","mat badalna","mat badlo"):
+            return ["keep"], "explicit preservation"
+        if len(refs)==1 and len(nums)==1 and has("ata आता") and has("have हवेत हवे") and not has("ajun आणखी अजून kami कमी jast जास्त"):
+            return ["set",refs[0],nums[0]], "requested amount"
+        if len(refs)==1 and (has("मत नका mat naka") or contains("no longer sure")):
+            return ask, "negated request"
+        if len(refs)==1 and previous and not nums and contains("@ पण तेवढे","@ पण तितकेच") and refs[0]!=previous:
+            return ["copy",refs[0],previous], "prior reference"
+        if len(refs)==1 and nums and contains("down by "+str(nums[0])) and not has("up more extra add total"):
+            return ["add",refs[0],-nums[0]], "relative reduction"
     if len(refs) == 1 and has("and plus also और आणि") and not nums:
         return ask, "possible second product"
     if len(refs) == 1 and has("and also but लेकिन परंतु पण आणि"):
@@ -134,6 +153,8 @@ def resolve(names, text, previous, suggestion):
 
         def role(t):
             p = " ".join(t)
+            if revised and set(t).intersection({"stays","ठेवून"}) and not set(t).intersection({"goes","remove","drop","काढा"}):
+                return 1
             if any(
                 v in p
                 for v in (
@@ -262,7 +283,7 @@ def resolve(names, text, previous, suggestion):
     return ask, "unconfirmed operation"
 
 
-def grounded(names, values, message, raw):
+def grounded(names, values, message, raw, *, revised=True):
     try:
         model = json.loads(raw)
     except (ValueError, TypeError, RecursionError):
@@ -284,7 +305,7 @@ def grounded(names, values, message, raw):
             and type(model[i][0]) == list
         ):
             proposed = model[i][0]
-        op, reason = resolve(names, text, previous, proposed)
+        op, reason = resolve(names, text, previous, proposed, revised)
         trial = program + [[op]]
         status, _, _ = replay(cart, trial)
         if status == "ask":

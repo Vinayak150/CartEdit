@@ -209,3 +209,7 @@ The grounding code was frozen in d3af8f4 before writing the fresh probe. Each sc
 ## 12. Generate the V3 intervention
 
 `python curriculum3.py` writes the 8,000-row CSV and annotated JSONL. It combines V2 with 800 clause-order examples and 2,400 rows from 200 synthetic contrast scenarios in six item orders. Checks cover duplicate prompts, evaluation prompt collisions and replay consistency. Concepts and wording patterns can overlap across sets. This is a targeted intervention after error analysis.
+
+### Revised live checker
+
+The live preview now handles more unit and modifier ambiguity, relative reductions, Marathi preservation and Hindi undo. To retain the original experiment, `run_grounded.py` defaults to the pre-probe behavior. Use `python run_grounded.py --revised dev test order stress challenge fresh` to regenerate the separate live files. The revised 408/408 on the probe is a regression check after reading its errors. It gives no independent estimate of future accuracy.
