@@ -4,9 +4,9 @@
 
 ## CartEdit 4B · Which score would you trust?
 
-[Try 12 recorded previews](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/cartedit-demo.html) · [Kaggle 4B](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-4b-autoscientist) · [Open weights on Hugging Face](https://huggingface.co/vinayak113/CartEdit-4B-AutoScientist) · [Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/scale-explorer.html) · [Adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/tag/v4.0.0) · [Reproduce](REPRODUCE.md#15-compare-three-hosted-adapters)
+[Download CartEdit.html · demo and searchable comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/CartEdit.html) · [Kaggle 4B](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-4b-autoscientist) · [Open weights on Hugging Face](https://huggingface.co/vinayak113/CartEdit-4B-AutoScientist) · [Download the offline comparison](https://github.com/Vinayak150/CartEdit/releases/download/v4.0.0/scale-explorer.html) · [Adapter ZIP](https://github.com/Vinayak150/CartEdit/releases/tag/v4.0.0) · [Reproduce](REPRODUCE.md#15-compare-three-hosted-adapters)
 
-**Try it first.** Open the recorded preview and switch between “Do kam” and “Do hi”. The raw 4B adapter removes the coffee in both cases. The checker recovers the intended counts of three and two. Compare “Reduce by” and “Reduce to” to see where the model succeeds on its own. These 12 examples illustrate behavior and are excluded from the benchmark scores.
+**Try it first.** Open CartEdit.html in a browser and switch between “Do kam” and “Do hi”. The raw 4B adapter removes the coffee in both cases. The checker recovers the intended counts of three and two. Compare “Reduce by” and “Reduce to” to see where the model succeeds on its own. These 12 examples illustrate behavior and are excluded from the benchmark scores.
 
 **The model with the lowest preference score got the most baskets right.** We trained three adapters with Adaption AutoScientist, ran their raw JSON through the same interpreter, and compared every product count and clarification decision. Invalid programs fail. No rules repair these outputs.
 
@@ -22,7 +22,11 @@
 
 **A second opinion.** We tried letting [V3 veto a proposed edit](veto.py) by asking for clarification. It cannot substitute a different product. On the probe, outcomes improved to 211/240 with 15 unrelated changes. On main, correct outcomes fell to 571/600 and unrelated changes fell to three. This is an exploratory intervention designed after seeing errors. It is excluded from the headline results.
 
-Download the comparison above and choose **Post-training probe → V3 beats 4B** to inspect the trade-off. All 894 pairs are embedded. Use the raw models for research and a human-reviewed preview for demonstrations. No checkout is connected.
+In CartEdit.html choose **894 contrast pairs → Post-training probe → V3 beats 4B** to inspect the trade-off. All 894 pairs are embedded. Use the raw models for research and a human-reviewed preview for demonstrations. No checkout is connected.
+
+### What happens with a partial product name?
+
+“Add 2 mango lassi” should trigger a question if the basket contains only plain lassi. The live checker now flags unfamiliar words around a single recognized product in English add and removal commands. It also understands “वापस रख दो” immediately after a removal. [Replaying frozen 4B predictions](results/product-confirmation.json) corrected 18 preview errors across three scenarios in six item orders. These scenarios informed the fix. This is a regression check, and the raw scores above remain unchanged. The check can ask unnecessarily about unfamiliar wording.
 
 ## Earlier 2B preview audit
 

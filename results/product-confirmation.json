@@ -1,0 +1,526 @@
+{
+  "test": {
+    "tally": {
+      "cases": 600,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 580,
+      "after_correct": 580,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  },
+  "blind": {
+    "tally": {
+      "cases": 240,
+      "changed": 18,
+      "fixed": 18,
+      "regressed": 0,
+      "before_correct": 180,
+      "after_correct": 198,
+      "before_collateral": 18,
+      "after_collateral": 0
+    },
+    "changes": [
+      {
+        "pair": "blind-2-0",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-2-1",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-2-2",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-2-3",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-2-4",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-2-5",
+        "message": "Delete the pear syrup",
+        "before": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-0",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-1",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-2",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "C",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-3",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-4",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "B",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-8-5",
+        "message": "खीरा निकाल दो / अरे वापस रख दो",
+        "before": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ],
+          [
+            [
+              "ask"
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "set",
+              "A",
+              0
+            ]
+          ],
+          [
+            [
+              "undo"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-0",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "A",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-1",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "A",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-2",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "B",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-3",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "B",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-4",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "C",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      },
+      {
+        "pair": "blind-17-5",
+        "message": "add 2 mango lassi",
+        "before": [
+          [
+            [
+              "add",
+              "C",
+              2
+            ]
+          ]
+        ],
+        "after": [
+          [
+            [
+              "ask"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "fresh": {
+    "tally": {
+      "cases": 408,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 408,
+      "after_correct": 408,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  },
+  "order": {
+    "tally": {
+      "cases": 200,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 200,
+      "after_correct": 200,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  },
+  "stress": {
+    "tally": {
+      "cases": 40,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 40,
+      "after_correct": 40,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  },
+  "challenge": {
+    "tally": {
+      "cases": 300,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 300,
+      "after_correct": 300,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  },
+  "dev": {
+    "tally": {
+      "cases": 300,
+      "changed": 0,
+      "fixed": 0,
+      "regressed": 0,
+      "before_correct": 290,
+      "after_correct": 290,
+      "before_collateral": 0,
+      "after_collateral": 0
+    },
+    "changes": []
+  }
+}

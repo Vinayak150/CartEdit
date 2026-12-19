@@ -6,7 +6,7 @@ header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header,section{justify-content:space-between}header{border-bottom:1px solid #b9c8bf;padding-bottom:15px}
 h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em;line-height:1.1;margin-bottom:10px}
 h2{font-size:21px;line-height:1.45;min-height:62px}p{max-width:740px;color:#45605a}
-select,button{font:inherit;padding:9px 14px;background:white;color:inherit;border:1px solid #a7b8ad;border-radius:8px}
+input,select,button{max-width:100%;font:inherit;padding:9px 14px;background:white;color:inherit;border:1px solid #a7b8ad;border-radius:8px}
 button{cursor:pointer;background:#124940;color:white}button:disabled{opacity:.35}a{color:inherit}
 section{margin:25px auto 12px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
 article{background:white;border:1px solid #d7ded9;border-radius:16px;padding:24px;min-width:0}
@@ -18,19 +18,29 @@ strong{float:right;color:#007158}.bad{color:#b13217}footer{margin:24px 0;font-si
 <h1>One small change in wording</h1>
 <p>Compare two customer requests. A pair passes only when the model gets both baskets and clarification decisions right. These are saved predictions from the merged local model on synthetic examples.</p>
 <nav><select aria-label="Dataset" id="split"><option value="test">Main test</option><option value="challenge">Composition</option><option value="stress">Stress</option></select>
-<select aria-label="Outcome" id="filter"><option>All pairs</option><option>Both correct</option><option>One correct</option><option>Both wrong</option><option>Changed an unrelated count</option><option>Retrieval wins</option></select>
+<select aria-label="Outcome" id="filter"><option>All pairs</option><option>Both correct</option><option>One correct</option><option>Both wrong</option><option>Changed an unrelated count</option><option>Retrieval wins</option><option value="missed">Missed clarification</option></select>
+<input type="search" id="query" aria-label="Search requests, products or pair IDs" placeholder="Search product or phrase">
 <button id="prev">← Back</button><button id="next">Next →</button></nav>
-<section><b id="tally"></b><small id="pair"></small></section><main id="cases"></main>
-<footer>Counts follow A / B / C. An asterisk marks an edit to an item that should have stayed unchanged. “ask” requires clarification. A correct state can come from a different program.</footer>
+<section aria-live="polite"><b id="tally"></b><small id="pair"></small></section><p id="summary"></p><main id="cases"></main>
+<footer>Use ← and → to move between pairs. Counts follow A / B / C. An asterisk marks an edit to an item that should have stayed unchanged. “ask” requires clarification. A correct state can come from a different program.</footer>
 <script>
 const data=PAIR_DATA
 const el=id=>document.getElementById(id)
 function add(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+const labels=['Expected','CartEdit','Retrieval']
 let pos=0
 function draw(){
+const query=el('query').value.trim().normalize().toLowerCase()
 const ids=Object.keys(data).filter(k=>k.startsWith(el('split').value+'-')).filter(k=>{
 const rows=data[k],score=x=>rows.filter(r=>r[x][2]).length,s=score(3)
+if(query && ![k,...rows.flatMap(r=>r.slice(0,2))].some(t=>t.normalize().toLowerCase().includes(query)))return false
+if(el('filter').value==='missed')return rows.some(r=>r[2][1].endsWith(' · ask') && !r[3][1].endsWith(' · ask'))
 return [true,s===2,s===1,s===0,rows.some(r=>r[3][3]),score(4)>s][el('filter').selectedIndex]})
+const selected=ids.flatMap(id=>data[id])
+const solved=selected.filter(r=>r[3][2]).length
+const both=ids.filter(id=>data[id].every(r=>r[3][2])).length
+const errors=selected.filter(r=>r[3][3]).length
+el('summary').textContent=ids.length?labels[1]+' in selection · '+solved+'/'+selected.length+' correct states · '+both+'/'+ids.length+' complete pairs · '+errors+' unrelated changes':'Clear the search or try another filter.'
 el('prev').disabled=pos===0;el('next').disabled=pos+1>=ids.length
 el('tally').textContent=ids.length?'Pair '+(pos+1)+' of '+ids.length:'No pairs match'
 el('cases').replaceChildren();el('pair').textContent=ids[pos]||''
@@ -39,8 +49,14 @@ const box=add(el('cases'),'article','');add(box,'small',cart);add(box,'h2',msg)
 results.forEach(([raw,state,pass,extra],i)=>{
 const line=add(box,'div','')
 const s=add(line,'strong',state+(extra?' *':''));if(!pass)s.className='bad'
-add(line,'b',['Expected','CartEdit','Retrieval'][i]);add(line,'code',raw)})
+add(line,'b',labels[i]);add(line,'code',raw)})
 }}
+el('query').oninput=()=>{pos=0;draw()}
+document.addEventListener('keydown',event=>{
+ if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return
+ const id=event.key==='ArrowLeft'?'prev':event.key==='ArrowRight'?'next':null
+ if(id&&!el(id).disabled){event.preventDefault();el(id).click()}
+})
 for(const id of ['split','filter'])el(id).onchange=()=>{pos=0;draw()}
 el('next').onclick=()=>{pos++;draw()};el('prev').onclick=()=>{pos--;draw()};draw()
 </script></html>

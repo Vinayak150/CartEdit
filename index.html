@@ -35,6 +35,7 @@ let {names,values}=read();$('items').replaceChildren();$('steps').replaceChildre
 $('state').textContent=ready?'Model + language checks':'Reference answer'
 $('title').textContent=r.status==='ok'?'Updated basket':r.status==='ask'?'Clarification needed':'Review required'
 $('warn').textContent=r.status==='ask'?'Please confirm the request before applying any change.':r.status==='invalid'?'Review required. No edit applied.':''
+if(ready && r.status==='ask' && r.reasons.at(-1)==='confirm the exact product name')$('warn').textContent='Which exact product did you mean? The name only partially matches an item in this basket.'
 if(ready && r.status==='invalid')$('warn').textContent+=' '+r.reasons.join(' · ')
 
 names.forEach((n,i)=>{let row=add($('items'),'div','');row.className='item';add(row,'div',n);add(row,'span',values[i]);add(row,'span','→');let v=add(row,'b',r.final[i]);if(values[i]!==r.final[i])v.className='changed'})
@@ -52,8 +53,8 @@ for(let ops of p){const [op,x,y]=ops[0],i='ABC'.indexOf(x);if(op==='undo')v=h.po
 display({raw:JSON.stringify(p),steps,final:v,status:p[0][0][0]==='ask'?'ask':'ok'})
 }
 function select(i){idx=i;serial++;[...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));names.forEach((n,k)=>{n.value=['Tea','Coffee','Sugar'][k];counts[k].value=[2,5,3][k]});$('msg').value=demos[i][1];if(ready)run();else reference(demos[i][2])}
-function reset(){serial++;$('proposal').hidden=true;$('modelout').textContent='';$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
-async function run(){if(!ready)return;reset();const s=serial;$('run').disabled=true;$('title').textContent='Reading the edits…';try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())});let r=await res.json();if(s!==serial)return;if(!res.ok)throw Error(r.error||'Invalid input');display(r)}catch(e){if(s===serial){$('title').textContent='Check input or connection';$('warn').textContent=e.message}}finally{$('run').disabled=false}}
+function reset(){serial++;$('run').disabled=false;$('proposal').hidden=true;$('modelout').textContent='';$('items').replaceChildren();$('steps').replaceChildren();$('state').textContent='Pending';$('title').textContent='Preview changes to update';$('code').textContent='—';$('warn').textContent=''}
+async function run(){if(!ready)return;reset();const s=serial;$('run').disabled=true;$('title').textContent='Reading the edits…';try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())});let r=await res.json();if(s!==serial)return;if(!res.ok)throw Error(r.error||'Invalid input');display(r)}catch(e){if(s===serial){$('title').textContent='Check input or connection';$('warn').textContent=e.message}}finally{if(s===serial)$('run').disabled=false}}
 demos.forEach((d,i)=>add($('choices'),'button',d[0]).onclick=()=>select(i))
 $('run').onclick=run
 for(let el of [...names,...counts,$('msg')]){el.oninput=reset;el.readOnly=true}

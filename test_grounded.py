@@ -41,6 +41,23 @@ class TestGrounded(unittest.TestCase):
     def test_relative(self):
         self.assertEqual(self.result("Bring Coffee down by one.")['final'][1],4)
         self.assertEqual(self.result("Bring Coffee down to one.")['final'][1],1)
+    def test_product_fragments(self):
+        for text in ["Delete the Tea syrup", "add 2 caramel Coffee", "please remove Coffee concentrate", "add 3 instant Coffee"]:
+            r=self.result(text,'[[["set","B",0]]]')
+            self.assertEqual((r["status"],r["final"]),("ask",[2,5,3]),text)
+        exact=preview(["Coffee","caramel Coffee","Tea"],[2,5,3],"add 2 more caramel Coffee","")
+        self.assertEqual(exact["final"],[2,7,3])
+        self.assertEqual(self.result("remove Tea / remove Coffee syrup")["final"],[0,5,3])
+        self.assertEqual(self.result("remove Tea syrup / remove Coffee")["final"],[2,5,3])
+    def test_canonical(self):
+        from numerals import canonical
+        names=["Three Roses","Coffee","Tea"]
+        for text,expected in [("Three Roses do kam karo","Three Roses 2 kam karo"),("Coffee हटा दो","Coffee हटा दो"),("Tea दो ही रखो","Tea 2 ही रखो"),("Coffee २ extra","Coffee 2 extra"),("do not remove Tea","do not remove Tea")]:
+            self.assertEqual(canonical(names,text),expected)
+    def test_hindi_restore_after_removal(self):
+        self.assertEqual(self.result("Tea निकाल दो / अरे वापस रख दो")["program"],[[["set","A",0]],[["undo"]]])
+        self.assertEqual(self.result("वापस रख दो")["status"],"ask")
+        self.assertEqual(self.result("Coffee 3 करो / वापस रख दो")["status"],"ask")
     def test_reversal(self):
         r=self.result('Tea total 4 / match Coffee to Tea / undo')
         self.assertEqual(r['final'],[4,5,3])

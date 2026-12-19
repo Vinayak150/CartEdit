@@ -42,4 +42,6 @@ const records="""+json.dumps(records,ensure_ascii=False).replace('<',r'\u003c')+
 select(4)
 </script></html>
 """
+html=html[:html.index('function reset()')]+html[html.index('demos.forEach('):]
+html=html.replace('if(ready)run();else reference(demos[i][2])','reference()').replace("$('run').onclick=run","").replace('el.oninput=reset;','')
 Path('cartedit-demo.html').write_text(html)

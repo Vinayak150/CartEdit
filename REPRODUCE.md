@@ -289,3 +289,13 @@ The adapter directory contains no private trainer state. The merge checks both b
 ### Rebuild the recorded 4B demo
 
 Run `python offline.py` with the committed records to check each preview against replay and build cartedit-demo.html. To regenerate actual predictions use `python record_demo.py checkpoints/merged4` first. This uses the same local inference function as the live server. The offline page contains saved results for twelve fixed examples and makes no inference requests.
+
+### Rebuild the single-file comparison
+
+Run `python offline.py`, `python explorer.py --scale` and `python showcase.py`. Open CartEdit.html locally and select **894 contrast pairs**. Search by request, product or pair ID. The counts apply to the selected pairs. A missed clarification means the reference asks and the first system fails to ask, including invalid output. Use the arrow keys outside input fields to navigate.
+
+### Preview regressions and digit conversion
+
+Run `python test_grounded.py` and `python product_audit.py` to compare the live checker against its prior behavior across 2,088 recorded 4B predictions. The check covers partial product matches and Hindi undo. We developed the intervention after inspecting the errors.
+
+We also tested converting number words and native digits before model inference. Run `python number_audit.py checkpoints/merged4` to reproduce. The script reuses unchanged outputs and records the alternate input for each changed request. On the stress set this improved 37/40 to 40/40. On composition it fell from 198/300 to 193/300. The new probe stayed at 198/240. Conversion remains disabled in the inference path.

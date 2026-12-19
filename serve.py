@@ -4,7 +4,8 @@ import json, argparse, re, os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from generate import RULE
-from grounded import grounded
+from grounded import grounded, clean
+from product_check import needs_product_confirmation
 from evaluate import inspect_result
 from replay import replay
 
@@ -57,6 +58,20 @@ def predict(data):
 def preview(names, values, msg, raw):
     cart = dict(zip("ABC", values))
     p, reasons = grounded(names, values, msg, raw)
+    if p is not None:
+        for i,turn in enumerate(msg.split("/")):
+            if (i and p[i] == [["ask"]] and len(p[i-1]) == 1
+                    and p[i-1][0][0] == "set" and p[i-1][0][2] == 0
+                    and re.fullmatch(r"(?:अरे[ ,]+)?वापस रख (?:दो|दीजिए)[।.!]?",clean(turn))):
+                p[i] = [["undo"]]
+                reasons[i] = "restore the last removed product"
+            if p[i] != [["ask"]] and needs_product_confirmation(names,turn):
+                reasons[i] = "confirm the exact product name"
+                if i == len(p)-1:
+                    p[i] = [["ask"]]
+                else:
+                    p = None
+                break
     evidence = dict(raw=raw, program=p, reasons=reasons)
     if p is None:
         return dict(**evidence, status="invalid", steps=[], final=values)
