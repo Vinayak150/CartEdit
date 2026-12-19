@@ -79,6 +79,10 @@ The 4,800 training prompts include 1,280 Devanagari-only, 2,400 Latin-only and 1
 
 The direct model usually produced a flat list instead of the required turn structure. Its zero measures strict interface failure. The six-shot and retrieval controls provide more informative comparisons. The retrieval control learns 212 normalized patterns with character and word features, then restores quantities and item references. Raw predictions accompany every score. See [how to reproduce](REPRODUCE.md).
 
+## AutoScientist comparison
+
+The hosted experiment uses Qwen3.5-2B on the original 4,800 V2 rows, processed through Adaption's raw SDK route. We checked the base separately. [Direct generation](results/qwen2b-test.metrics.json) returned no valid nested programs in 600 attempts. [Six examples](results/qwen2b-few-test.metrics.json) yielded 430 valid programs, 205 exact programs, 230 correct states and 44 successful pairs. These are **base model controls**. AutoScientist's pairwise preference win rate is a different metric. See the [hosted recipe](REPRODUCE.md#9-autoscientist-on-the-original-v2-labels).
+
 ## What happened when we changed the word order?
 
 The original scope failure led to a second experiment. We added 400 pairs with varied clause order, replayed 400 other training pairs and trained for another 800 updates. The [new probe](data/order.jsonl) uses previously unseen products and alternate wording.

@@ -149,3 +149,14 @@ python hosted.py download
 ```
 
 The [raw processing route](https://docs.adaptionlabs.ai/autoscientist/run-on-non-adapted-data) passes through both original columns. It avoids relabeling simulator outputs. Our run used the same 4,800 prompts and completions as the second Adaptive Data job, without any holdout rows. The SDK confirmed 4,800 processed rows. The base is Qwen/Qwen3.5-2B with rank 16, alpha 32, one epoch per initial recipe, cosine schedule, learning rate 0.00005 and no input loss. We set an 85% target and a maximum of two iterations. AutoScientist compares responses against the base model. Its win rate is distinct from the fraction of correct states measured by evaluate.py. The published 0.8B local experiment uses a different base and runtime.
+
+We used the following pinned model for the 2B controls. Its original weight SHA-256 is `aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1`.
+
+```sh
+hf download Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --local-dir checkpoints/base2
+for split in test challenge stress
+do
+    python evaluate.py checkpoints/base2 base2-repeat-$split --split $split --batch 4
+done
+python evaluate.py checkpoints/base2 base2-repeat-few-test --few --split test --batch 2
+```
