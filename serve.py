@@ -3,6 +3,7 @@ import json, argparse, re, os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from generate import RULE
+from quantities import normalize,conflict
 from evaluate import inspect_result
 from replay import replay
 def predict(data):
@@ -12,6 +13,8 @@ def predict(data):
     if not isinstance(msg,str) or len(msg)>400 or not all(s.strip() for s in msg.split('/')) or msg.count('/')>2:
         raise ValueError('Enter one to three turns separated by /.')
     msg=' / '.join(' '.join(t.split()) for t in msg.split('/'))
+    original=msg
+    msg=normalize(msg)
     cart=dict(zip('ABC',values))
     prompt=RULE+'\nCart: '+', '.join(f'{k}={label} ({cart[k]})' for k,label in zip(cart,names))+'\nCustomer: '+msg
     tokens=tok.apply_chat_template([dict(role='user',content=prompt)],enable_thinking=False,add_generation_prompt=True,tokenize=True)
@@ -20,12 +23,14 @@ def predict(data):
     if not inspect_result(dummy,raw)['valid']:
         return dict(raw=raw,status='invalid',steps=[],final=values)
     p=json.loads(raw)
+    if conflict(msg,p):
+        return dict(raw=raw,status='conflict',steps=[],final=values)
     steps=[]
     for i in range(len(p)):
         status,state,stop=replay(cart,p[:i+1])
         steps.append(dict(ops=p[i],counts=list(state.values())))
         if stop:break
-    return dict(raw=raw,status=status,steps=steps,final=list(state.values()))
+    return dict(normalized=msg if msg!=original else None,raw=raw,status=status,steps=steps,final=list(state.values()))
 class Handler(BaseHTTPRequestHandler):
     def send(self,code,obj):
         out=json.dumps(obj,ensure_ascii=False).encode()

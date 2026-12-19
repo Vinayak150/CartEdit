@@ -79,3 +79,23 @@ After the restart, cumulative steps 1200, 1800 and 2400 correspond to continuati
 ### Selective preview diagnostic
 
 Run `python consensus.py dev local-dev1200` to reproduce the development analysis. Only exact agreement of both valid programs without a clarification goes into the agreement bucket. Report its denominator, the clarification count and cases requiring review alongside the unfiltered model score. Two systems can agree on an incorrect change. This offline check does not authorize any transactions or modify model predictions.
+
+## 6. Verify the release
+
+Run these commands from the repository root. The first two use saved outputs only. The selected checkpoint is the final continuation adapter at cumulative step 2400. Use the final continuation directory for this merge, with a new destination.
+
+```sh
+python verify.py
+python explorer.py
+python subset.py
+python merge.py checkpoints/base checkpoints/continued checkpoints/release
+for split in test challenge stress
+do
+    python evaluate.py checkpoints/release repeat-$split --split $split --batch 6
+    python consensus.py $split repeat-$split
+done
+```
+
+The small Adaptive Data control uses the same Checklist recipe as V1 and a seeded one-eighth sample of the V2 pairs within each language and task group. The preview in serve.py applies quantities.py before generation. It can misinterpret homonyms or product names. Neither preprocessing nor agreement filtering is used for published model scores. To see unmodified output use predict.py.
+
+The reference merged model.safetensors SHA-256 is `c497ed0b5e8ff2560221cfcc33f1b25362dba9a233f971d793d7f19403eef43d`. Retraining may differ across environments.

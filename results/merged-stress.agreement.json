@@ -1,0 +1,17 @@
+{
+  "review": {
+    "n": 25,
+    "correct_state": 14,
+    "collateral": 2
+  },
+  "agree": {
+    "n": 12,
+    "correct_state": 10,
+    "collateral": 0
+  },
+  "clarify": {
+    "n": 3,
+    "correct_state": 3,
+    "collateral": 0
+  }
+}

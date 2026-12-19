@@ -4,6 +4,25 @@
 
 [Interactive examples](index.html) · [Dataset audit](results/audit.json) · [Evaluation](evaluate.py) · [Execution engine](replay.py) · [Reproduction](REPRODUCE.md)
 
+## Inspect the evidence
+
+[Download the offline pair explorer](https://raw.githubusercontent.com/Vinayak150/CartEdit/main/explorer.html) and open the saved HTML file. Filter 470 pairs by outcome, compare each prediction with retrieval and inspect which items changed. All predictions are recorded. No account or model runtime is needed.
+
+**The local model handles the small free-form probe better than retrieval, but struggles with compositional requests.** On the main test it wins three more pairs while missing eight more individual states. A 95% pair bootstrap interval for its main state score is 49.2% to 59.0%. The same templates recur, which limits interpretation.
+
+| Split | Model | Valid | Exact program | Correct state | Both in pair |
+|---|---|---:|---:|---:|---:|
+| test | Retrieval | 581/600 | 324/600 | 334/600 (55.7%) | 124/300 |
+| test | CartEdit | 582/600 | 323/600 | 326/600 (54.3%) | 127/300 |
+| challenge | Retrieval | 300/300 | 134/300 | 156/300 (52.0%) | 54/150 |
+| challenge | CartEdit | 293/300 | 69/300 | 81/300 (27.0%) | 20/150 |
+| stress | Retrieval | 32/40 | 12/40 | 12/40 (30.0%) | 6/20 |
+| stress | CartEdit | 40/40 | 27/40 | 27/40 (67.5%) | 9/20 |
+
+The entire held-out scope family failed for both systems (0/100 each). Reversing the order of “keep” and “remove” exposes a systematic error. Even when both systems agreed on a valid non-clarifying program in the main test, only 210/337 states were right. Agreement alone cannot authorize an edit.
+
+The merged Qwen3.5-0.8B checkpoint is an independent MLX run using the verified V2 source labels. Development state scores at steps 600, 1200, 1800 and 2400 were 143, 202, 233 and 240 out of 300. We selected 2400 on development and evaluated the merged weights. See [model predictions and scores](results) and [reproduction notes](REPRODUCE.md). Adaption data quality scores are separate from these measurements.
+
 ## One shopping basket, two outcomes
 
 Start with **A** tea × 2, **B** coffee × 5, **C** sugar × 3.
@@ -14,6 +33,8 @@ Start with **A** tea × 2, **B** coffee × 5, **C** sugar × 3.
 | Coffee do hi rakho | `[[["set","B",2]]]` | 2 / 2 / 3 |
 | Tea 4 karo / Coffee bhi utna / last change undo | `[[["set","A",4]],[["copy","B","A"]],[["undo"]]]` | 4 / 5 / 3 |
 | आणखी एक डबा द्या | `[[["ask"]]]` | 2 / 5 / 3, clarification required |
+
+These are reference answers. The raw local checkpoint incorrectly removed coffee for “Coffee do hi rakho”. The live preview converts selected number words into digits before inference and flags quantity mismatches. After normalization, the first two messages produced three and two coffees respectively. This intervention is excluded from the reported model scores. It cannot verify the intended sign, item or meaning.
 
 Open the downloaded **index.html** to explore reference programs. For model predictions, run **serve.py** as described in the [reproduction notes](REPRODUCE.md). All paths end at a preview. Nothing is sent to a store.
 
@@ -40,6 +61,8 @@ Adaption Adaptive Data received only the prompt and completion columns. Blueprin
 |---|---:|---|
 | [V1](data/train.jsonl) | 2,400 | Six types of contrasts across five language/script groups |
 | [V2](data/curriculum.jsonl) | 4,800 | V1 plus 2,400 additional two- and three-turn examples |
+| [Mini](data/CartEditMini.csv) | 600 | One eighth of each V2 language and task group, preserving pairs |
+| [Stress](data/stress.jsonl) | 40 | Separately written conversational pairs with a fixed basket |
 | [Development](data/dev.jsonl) | 300 | Checkpoint selection |
 | [Main test](data/test.jsonl) | 600 | 300 contrast pairs with held-out products and phrase variants |
 | [Composition test](data/challenge.jsonl) | 300 | 150 longer pairs with alternate wording and mixed turns |

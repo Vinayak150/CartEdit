@@ -3,6 +3,13 @@ from audit import audit
 from evaluate import inspect_result,load_rows
 from replay import replay
 class TestCart(unittest.TestCase):
+    def test_preview_quantities(self):
+        from quantities import normalize,conflict
+        self.assertEqual(normalize('Coffee do hi rakho'),'Coffee 2 hi rakho')
+        self.assertEqual(normalize('do not remove Tea'),'do not remove Tea')
+        self.assertEqual(normalize('Coffee २ कम करो'),'Coffee 2 कम करो')
+        self.assertTrue(conflict('Coffee 2 hi rakho',[[['set','B',0]]]))
+        self.assertFalse(conflict('Coffee 2 kam karo',[[['add','B',-2]]]))
     def test_partitions(self):
         sets={s:audit(s)[0] for s in ('curriculum','test','dev','challenge')}
         self.assertEqual(len(set.union(*sets.values())),6000)

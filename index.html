@@ -14,6 +14,8 @@
 <script>
 const $=id=>document.getElementById(id), demos=[
 ['Correction','Tea 4 karo / Coffee bhi utna / last change undo',[[['set','A',4]],[['copy','B','A']],[['undo']]]],
+['Do kam','Coffee do kam karo',[[['add','B',-2]]]],
+['Do hi','Coffee do hi rakho',[[['set','B',2]]]],
 ['Reduce by','Reduce Coffee by 2',[[['add','B',-2]]]],
 ['Reduce to','Reduce Coffee to 2',[[['set','B',2]]]],
 ['मराठी','Tea नको Coffee ठेवा',[[['set','A',0]]]],
@@ -30,6 +32,8 @@ let {names,values}=read();$('items').replaceChildren();$('steps').replaceChildre
 $('state').textContent=ready?'Model prediction':'Reference answer'
 $('title').textContent=r.status==='ok'?'Updated basket':r.status==='ask'?'Clarification needed':'Review required'
 $('warn').textContent=r.status==='ask'?'The request is ambiguous. Confirm the intended item.':r.status==='invalid'?'No edit applied. The model output failed validation.':''
+if(r.status==='conflict')$('warn').textContent='The edit conflicts with the quantity in your message. No change applied.'
+if(r.normalized)$('warn').textContent+=' Model input after number normalization — '+r.normalized
 names.forEach((n,i)=>{let row=add($('items'),'div','');row.className='item';add(row,'div',n);add(row,'span',values[i]);add(row,'span','→');let v=add(row,'b',r.final[i]);if(values[i]!==r.final[i])v.className='changed'})
 r.steps.forEach((t,i)=>{let row=add($('steps'),'div','');row.className='step';add(row,'b',String(i+1).padStart(2,'0'));add(row,'span',t.ops.map(o=>o.join(' ')).join(', ')+'  ·  '+t.counts.join(' / '))})
 $('code').textContent=r.raw
