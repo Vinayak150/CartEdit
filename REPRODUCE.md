@@ -160,3 +160,24 @@ do
 done
 python evaluate.py checkpoints/base2 base2-repeat-few-test --few --split test --batch 2
 ```
+
+## 10. Load the AutoScientist adapter and reproduce the execution results
+
+The export includes a PEFT adapter with 192 tensors. We kept the original adapter weights. To allow resolution on public hosts we changed the configured base reference from togethercomputer/Qwen3.5-2B to Qwen/Qwen3.5-2B and pinned it to the revision in section 9. These results use that public base. The release contains the adapter only. The internal serving checkpoint was unavailable for a byte-level comparison. Use the multimodal model class for the merge because the adapter names include the language model subtree. The vision tower is unused.
+
+```sh
+python -m pip install torch==2.16.0 peft==0.22.0
+hf download vinayak113/CartEdit-2B-AutoScientist --local-dir checkpoints/adapter2
+python merge_hosted.py checkpoints/base2 checkpoints/adapter2 checkpoints/hosted
+python predict.py checkpoints/hosted --request "Coffee 2 kam karo"
+for split in test challenge stress order dev
+do
+    python evaluate.py checkpoints/hosted repeat-hosted-$split --split $split --batch 4
+done
+python explorer.py --hosted
+python serve.py checkpoints/hosted --label "CartEdit 2B"
+```
+
+The merger checks the base SHA-256 and every loaded adapter tensor before applying the updates. Each split is scored by the same interpreter. The order split is an additional post-hoc diagnostic and is excluded from the 470-pair explorer.
+
+Run `python compare.py` to regenerate the paired state differences. In each comparison 10 means only the left model succeeded and 01 means only the right model succeeded. The interval uses 5,000 draws with replacement from the 300 pairs, with both sides kept together. This estimates uncertainty across the observed synthetic pairs and does not account for repeated phrasing across pairs.

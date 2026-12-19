@@ -2,9 +2,28 @@
 
 **“Two fewer” and “two total” are different orders.** CartEdit translates conversational grocery corrections into small JSON programs. A local interpreter previews the change, preserves unrelated items and can reverse the last edit. The benchmark asks whether a model gets **both** sides of a contrast right.
 
+## Challenge release · CartEdit 2B
+
+[AutoScientist adapter on Hugging Face](https://huggingface.co/vinayak113/CartEdit-2B-AutoScientist) · [Kaggle](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-2b-autoscientist) · [Download the 2B pair explorer](https://github.com/Vinayak150/CartEdit/releases/download/v1.0.0/hosted-explorer.html) · [Reproduce](REPRODUCE.md#10-load-the-autoscientist-adapter-and-reproduce-the-execution-results)
+
+**Can a model win a preference comparison and still edit the wrong basket?** Adaption AutoScientist reported a [92.6% win rate](results/autoscientist.json) after one iteration on 4,800 simulator-verified source rows. On our separate main test, 475 programs passed validation and 312 of the 600 final states matched exactly. The adapter solved both sides of 96 pairs, up from 44 for the same base with six demonstrations.
+
+| System on 600 cases | Valid | Exact program | State | Both sides |
+|---|---:|---:|---:|---:|
+| [Qwen3.5-2B direct](results/qwen2b-test.metrics.json) | 0 | 0 | 0 | 0/300 |
+| [Qwen3.5-2B six-shot](results/qwen2b-few-test.metrics.json) | 430 | 205 | 230 | 44/300 |
+| [CartEdit 2B direct](results/hosted-test.metrics.json) | 475 | 302 | 312 | 96/300 |
+| [Retrieval](results/retrieval-test.metrics.json) | 581 | 324 | 334 | 124/300 |
+
+Compared with six-shot prompting, the hosted model fixed 126 cases and regressed on 44, a gain of 13.7 percentage points. A [paired bootstrap](results/paired-comparisons.json) gives a 95% interval of +10.2 to +17.3 points within this synthetic sample. Repeated templates limit generalization. Retrieval still led by 22 cases. The hosted model achieved [118/300 on composition](results/hosted-challenge.metrics.json) and [16/40 on free-form examples](results/hosted-stress.metrics.json). It failed all 100 main scope requests. Use the offline explorer's failure filter to inspect mistakes.
+
+The public adapter contains all 192 original AutoScientist LoRA tensors. We changed its base reference to the pinned public Qwen checkpoint for reproducible loading. The initial Adaptive Data enhancements were still processing at training time. We used Adaption's raw processing path to preserve the verified V2 labels. Only the following smaller comparison model was trained locally.
+
+## Local comparison · CartEdit 0.8B
+
 [Hugging Face weights](https://huggingface.co/vinayak113/CartEdit-0.8B) · [Kaggle weights](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-0-8b) · [Interactive examples](index.html) · [Dataset audit](results/audit.json) · [Evaluation](evaluate.py) · [Execution engine](replay.py) · [Reproduction](REPRODUCE.md)
 
-## Inspect the evidence
+### Inspect the local model evidence
 
 [Download the offline pair explorer](https://github.com/Vinayak150/CartEdit/releases/download/v0.1.0/explorer.html) and open the saved HTML file. Filter 470 pairs by outcome, compare each prediction with retrieval and inspect which items changed. All predictions are recorded. No account or model runtime is needed.
 

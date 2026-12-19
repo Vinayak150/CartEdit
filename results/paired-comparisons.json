@@ -1,0 +1,47 @@
+[
+  {
+    "left": "hosted-test",
+    "right": "qwen2b-few-test",
+    "outcomes": {
+      "00": 244,
+      "01": 44,
+      "10": 126,
+      "11": 186
+    },
+    "state_difference": 0.13666666666666666,
+    "pair_bootstrap_95": [
+      0.10166666666666667,
+      0.17333333333333334
+    ]
+  },
+  {
+    "left": "hosted-test",
+    "right": "retrieval-test",
+    "outcomes": {
+      "00": 175,
+      "01": 113,
+      "10": 91,
+      "11": 221
+    },
+    "state_difference": -0.03666666666666667,
+    "pair_bootstrap_95": [
+      -0.08166666666666667,
+      0.011666666666666667
+    ]
+  },
+  {
+    "left": "hosted-test",
+    "right": "merged-test",
+    "outcomes": {
+      "00": 165,
+      "01": 123,
+      "10": 109,
+      "11": 203
+    },
+    "state_difference": -0.023333333333333334,
+    "pair_bootstrap_95": [
+      -0.07833333333333334,
+      0.03333333333333333
+    ]
+  }
+]
