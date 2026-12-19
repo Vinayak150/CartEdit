@@ -129,3 +129,10 @@ with (path / 'model.safetensors').open('rb') as f:
     assert hashlib.file_digest(f, 'sha256').hexdigest() == 'c497ed0b5e8ff2560221cfcc33f1b25362dba9a233f971d793d7f19403eef43d'
 subprocess.run([sys.executable, 'predict.py', str(path), '--request', 'Coffee do kam karo'], check=True)
 ```
+
+The [Hugging Face release](https://huggingface.co/vinayak113/CartEdit-0.8B/tree/4c2434f794da381513f6c9a8219b71e0eaee7913) contains the same eleven files. The weight digest matches Kaggle version 1.
+
+```sh
+hf download vinayak113/CartEdit-0.8B --revision 4c2434f794da381513f6c9a8219b71e0eaee7913 --local-dir checkpoints/published
+python predict.py checkpoints/published --request "Coffee do kam karo"
+```

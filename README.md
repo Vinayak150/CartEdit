@@ -2,7 +2,7 @@
 
 **“Two fewer” and “two total” are different orders.** CartEdit translates conversational grocery corrections into small JSON programs. A local interpreter previews the change, preserves unrelated items and can reverse the last edit. The benchmark asks whether a model gets **both** sides of a contrast right.
 
-[Kaggle weights](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-0-8b) · [Interactive examples](index.html) · [Dataset audit](results/audit.json) · [Evaluation](evaluate.py) · [Execution engine](replay.py) · [Reproduction](REPRODUCE.md)
+[Hugging Face weights](https://huggingface.co/vinayak113/CartEdit-0.8B) · [Kaggle weights](https://www.kaggle.com/models/vinayakmahindrakar/cartedit-0-8b) · [Interactive examples](index.html) · [Dataset audit](results/audit.json) · [Evaluation](evaluate.py) · [Execution engine](replay.py) · [Reproduction](REPRODUCE.md)
 
 ## Inspect the evidence
 
