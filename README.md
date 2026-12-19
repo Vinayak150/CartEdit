@@ -79,6 +79,22 @@ The 4,800 training prompts include 1,280 Devanagari-only, 2,400 Latin-only and 1
 
 The direct model usually produced a flat list instead of the required turn structure. Its zero measures strict interface failure. The six-shot and retrieval controls provide more informative comparisons. The retrieval control learns 212 normalized patterns with character and word features, then restores quantities and item references. Raw predictions accompany every score. See [how to reproduce](REPRODUCE.md).
 
+## What happened when we changed the word order?
+
+The original scope failure led to a second experiment. We added 400 pairs with varied clause order, replayed 400 other training pairs and trained for another 800 updates. The [new probe](data/order.jsonl) uses previously unseen products and alternate wording.
+
+| Correct states | Released model | Follow-up |
+|---|---:|---:|
+| Keep clause first | 1/118 | 10/118 |
+| Remove clause first | 61/82 | 63/82 |
+| Whole order probe | 62/200 | 73/200 |
+| Development | 240/300 | 204/300 |
+| Main regression check | 326/600 | 380/600 |
+| Composition regression check | 81/300 | 111/300 |
+| Free-form regression check | 27/40 | 25/40 |
+
+The intervention improved the initial scope family from 0 to 48 correct out of 100. It still failed most keep-first examples in the [new evaluation](results/repaired-order.metrics.json), and development performance fell. We retained the original checkpoint. Treat the follow-up scores on previously examined tests as regression checks. See the [training recipe](REPRODUCE.md#7-follow-up-experiment-on-word-order) and [raw follow-up outputs](results/repaired-order.jsonl).
+
 ## Scope and prior work
 
 CartEdit explores a narrow retail setting with three known product IDs, integer counts, slash-delimited turns and one intended primitive per turn. The current benchmark underrepresents ambiguity, units, unrecognized products and complex compound requests. The labels have no independent native-speaker adjudication. Use a human review step for any real order.
