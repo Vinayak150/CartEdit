@@ -51,3 +51,17 @@ python serve.py checkpoints/base --adapter checkpoints/local --label "CartEdit l
 Open http://127.0.0.1:8771 using the numeric loopback address. Use only synthetic input. For a merged model omit the adapter flag and pass its directory as the first argument. The server has no write access to a commerce service.
 
 The local comparison uses a batch of two and gradient checkpointing to fit 24 GB unified memory. LoRA covers the final eight layers. Evaluate steps 600, 1200, 1800 and 2400 on development only by copying the numbered adapter file to adapters.safetensors alongside adapter_config.json in a fresh directory. Prefer the highest development state count, then pair success, then exact program count, then the earlier step. An early step-150 smoke check is excluded from selection.
+
+## 5. Additional controls and weight packaging
+
+The 40-case stress split uses separate free-form language and a fixed basket. It includes spelled numbers, Devanagari digits, unusual wording and less explicit context. It was constructed after inspecting the first development run, before checkpoint selection. Treat it as a diagnostic. It is too small and homogeneous for a deployment claim.
+
+```sh
+python stress.py
+python retrieval.py stress
+python -m pip install torch==2.16.0
+python merge.py checkpoints/base checkpoints/local checkpoints/merged
+python predict.py checkpoints/merged --request 'Coffee ek hi rakho'
+```
+
+The merger only accepts the pinned original base weight hash and local MLX LoRA layout. It applies the scaled low-rank update once to each corresponding original text tensor and preserves the unused vision tensors. Use an empty destination path. A different adapter format requires its own loader. Always evaluate the merged model because rounding can change predictions.
